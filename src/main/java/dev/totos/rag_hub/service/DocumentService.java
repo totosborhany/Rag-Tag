@@ -42,11 +42,10 @@ DocumentService(DocumentRepository documentRepository, ProcessSingleFileUtil Pro
    public List<Document> ingestFile(UUID userId, List<MultipartFile> files) throws IOException {
         List<CompletableFuture<Document>> documents = new ArrayList<>();
         for(MultipartFile file :files) {
-            validateFile(file);
+            String extension = validateFile(file);
             if(!(file.isEmpty())){
 
-                File tempFile = null;
-                tempFile = File.createTempFile("upload-", "-" + file.getOriginalFilename());
+                File tempFile = File.createTempFile("upload-", "." + extension);
                 file.transferTo(tempFile);
                 FileSystemResource resource = new FileSystemResource(tempFile);
                documents.add(ProcessSingleFileUtil.processSingleFile(file,userId, resource,tempFile));
@@ -57,10 +56,10 @@ DocumentService(DocumentRepository documentRepository, ProcessSingleFileUtil Pro
         return finalDocuments;
    }
 
-    private void validateFile(MultipartFile file) {
+    private String validateFile(MultipartFile file) {
         String filename = file.getOriginalFilename();
         if (filename == null || !filename.contains(".")) {
-            throw new ApiException("Invalid file name: " + filename, HttpStatus.BAD_REQUEST);
+            throw new ApiException("Invalid file name", HttpStatus.BAD_REQUEST);
         }
 
         String extension = filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
@@ -69,12 +68,13 @@ DocumentService(DocumentRepository documentRepository, ProcessSingleFileUtil Pro
         boolean isExtensionValid = ALLOWED_EXTENSIONS.contains(extension);
         boolean isMimeTypeValid = contentType != null && ALLOWED_MIME_TYPES.contains(contentType);
 
-        if (!isExtensionValid && !isMimeTypeValid) {
+        if (!isExtensionValid || !isMimeTypeValid) {
             throw new ApiException(
-                    "File '" + filename + "' is not supported. Only PDF, TXT, and DOCX files are allowed.",
+                    "File is not supported. Only PDF, TXT, and DOCX files are allowed.",
                     HttpStatus.BAD_REQUEST
             );
         }
+        return extension;
     }
     public Page<Document> findMyDocuments(UUID userId, Pageable pageable){
         Page<Document> myDocuments = null;

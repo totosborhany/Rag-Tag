@@ -74,7 +74,10 @@ public class ConversationService {
 
                 FilterExpressionBuilder b = new FilterExpressionBuilder();
                 vectorStore.delete(
-                        b.eq("conversationId", conversationId.toString()).build()
+                        b.and(
+                                b.eq("userId", userId.toString()),
+                                b.eq("conversationId", conversationId.toString())
+                        ).build()
                 );
             }
         });
@@ -85,6 +88,9 @@ public class ConversationService {
             Instant cursor,
             int limit
     ) {
+        if (limit < 1 || limit > 100) {
+            throw new ApiException("Limit must be between 1 and 100", HttpStatus.BAD_REQUEST);
+        }
         Pageable pageable = PageRequest.of(0, limit + 1);
         List<ChatMessage> rawMessages= null;
         if(cursor == null){
@@ -143,13 +149,13 @@ public class ConversationService {
         idsToDelete.add(message.getId().toString());
 
         List<String> redisEntriesToRemove = new ArrayList<>();
-        redisEntriesToRemove.add("User: " + message.getContent());
+        redisEntriesToRemove.add("User: " + message.getContent().replace("\r", " ").replace("\n", " "));
 
         ChatMessage childMessage = chatMessageRepository.findByParentMessageId(messageId);
         if (childMessage != null) {
             toBeDeleted.add(childMessage);
             idsToDelete.add(childMessage.getId().toString());
-            redisEntriesToRemove.add("Assistant: " + childMessage.getContent());
+            redisEntriesToRemove.add("Assistant: " + childMessage.getContent().replace("\r", " ").replace("\n", " "));
         }
 
         chatMessageRepository.deleteAll(toBeDeleted);

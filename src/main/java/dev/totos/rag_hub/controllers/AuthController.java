@@ -41,7 +41,7 @@ public class AuthController {
         if (authService.checkUserExists(request.email(), request.username())) {
             throw new ApiException("Sorry, a user with this email or username already exists", HttpStatus.CONFLICT);
         }
-        if (!request.password().equalsIgnoreCase(request.confirmPassword())) {
+        if (!request.password().equals(request.confirmPassword())) {
             throw new ApiException("Passwords have to match", HttpStatus.BAD_REQUEST);
         }
 
@@ -88,7 +88,10 @@ public class AuthController {
             summary = "log out"
     )
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(HttpServletResponse res,  Principal principal) {
+    public ResponseEntity<?> logout(HttpServletResponse res, Principal principal) {
+        if (principal == null) {
+            throw new ApiException("Authentication required", HttpStatus.UNAUTHORIZED);
+        }
         UUID uuid = UUID.fromString(principal.getName());
 
         jwtService.deleteRefreshTokenFromRedis(uuid);

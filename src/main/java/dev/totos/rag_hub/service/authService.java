@@ -55,18 +55,12 @@ public class authService {
    @Transactional
    public void processForgotPassword(String email){
 
-        User user = userRepository.findByEmail(email).orElseThrow(()->new ApiException("Sorry a problem occured ",HttpStatus.BAD_REQUEST));
-
-
-       String resetToken = UUID.randomUUID().toString();
-
-       redisUtil.saveResetTokenToredis( user.getId(),resetToken);
-
-       String resetUrl = "http://localhost:8080/api/v1/auth/reset-password?token=" + resetToken;
-       System.out.println(resetUrl);
-       emailService.sendSimpleEmail(user.getEmail(), "Password reset token", "your password reset token is this url :   \n "+resetUrl);
-
-
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String resetToken = UUID.randomUUID().toString();
+            redisUtil.saveResetTokenToredis(user.getId(), resetToken);
+            String resetUrl = "http://localhost:8080/api/v1/auth/reset-password?token=" + resetToken;
+            emailService.sendSimpleEmail(user.getEmail(), "Password reset token", "your password reset token is this url :   \n " + resetUrl);
+        });
     }
     @Transactional
     public void processResetPassword(String token ,String newPassword,String confirmNewPassword){
@@ -88,6 +82,7 @@ public class authService {
 
         }
         redisUtil.deleteFromRedis("resetToken",null,token);
+        redisUtil.deleteFromRedis("refreshToken", user.getId(), null);
         String newPasswordHash = passwordEncoder.encode(newPassword);
         user.setPasswordHash(newPasswordHash);
         userRepository.save(user);

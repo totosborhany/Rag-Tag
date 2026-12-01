@@ -35,8 +35,12 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
+        return http.csrf(csrf -> csrf
+                        .csrfTokenRepository(
+                                CookieCsrfTokenRepository.withHttpOnlyFalse()
+                        )
+                )
+
                 .cors(cors -> cors.configurationSource(request -> {
                     org.springframework.web.cors.CorsConfiguration opt = new org.springframework.web.cors.CorsConfiguration();
                     opt.setAllowedOrigins(List.of("http://localhost:3000"));
@@ -54,20 +58,30 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
                         .authenticationEntryPoint(authEntryPoint)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**", "/actuator/health", "/actuator/info","/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-
+                        .requestMatchers("/api/v1/auth/logout").authenticated()
+                        .requestMatchers(
+                                "/api/v1/auth/register",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/forgot-password",
+                                "/api/v1/auth/reset-password",
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(ipRateLimitingFilter, JwtAuthenticationFilter.class.getClass().equals(JwtAuthenticationFilter.class) ? UsernamePasswordAuthenticationFilter.class : UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(ipRateLimitingFilter, JwtAuthenticationFilter.class)
 
 
                 .headers(headers -> headers
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
                 )
-                .securityContext(security -> security
-                        .requireExplicitSave(false)
-                )
+                .
+
                 .build();
     }
 

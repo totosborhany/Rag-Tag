@@ -8,12 +8,12 @@ import dev.totos.rag_hub.records.UserUpdateRecord;
 import dev.totos.rag_hub.repository.UserRepository;
 import dev.totos.rag_hub.service.UserService;
 import dev.totos.rag_hub.service.authService;
+import dev.totos.rag_hub.utils.CookieUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +26,11 @@ import java.util.UUID;
 public class UserController {
     private final UserService userService;
     private final authService authService;
-    UserController(UserService userService,authService authService){
+    private final CookieUtils cookieUtils;
+    UserController(UserService userService, authService authService, CookieUtils cookieUtils){
         this.userService=userService;
         this.authService=authService;
+        this.cookieUtils=cookieUtils;
     }
     @Operation(
             summary = "Get my data"
@@ -50,15 +52,8 @@ public class UserController {
         UUID userId = UUID.fromString(principal.getName());
 
         userService.deleteMe(userId);
-        ResponseCookie accessCookie = ResponseCookie.from("accessToken",null).httpOnly(true).secure(false).maxAge(0).path("/").build();
-        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", null)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(0)
-                .build();
-        res.addHeader(HttpHeaders.SET_COOKIE,accessCookie.toString());
-        res.addHeader(HttpHeaders.SET_COOKIE,refreshCookie.toString());
+        res.addHeader(HttpHeaders.SET_COOKIE, cookieUtils.clearAccessCookie().toString());
+        res.addHeader(HttpHeaders.SET_COOKIE, cookieUtils.clearRefreshCookie().toString());
         return ResponseEntity.noContent().build();
     }
     @Operation(

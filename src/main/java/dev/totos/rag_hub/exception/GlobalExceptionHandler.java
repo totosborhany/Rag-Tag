@@ -69,10 +69,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAuthenticationException(
             AuthenticationException ex, HttpServletRequest request) {
         ErrorResponse body = ErrorResponse.of(
-                "Authentication failed: " + ex.getMessage(),
+                "Authentication failed: Invalid or expired credentials",
                 HttpStatus.UNAUTHORIZED,
                 request.getRequestURI()
-        );        return ResponseEntity
+        );
+        return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body);
@@ -85,19 +86,19 @@ public class GlobalExceptionHandler {
                     .body(Map.of("error", apiException.getMessage()));
         }
 
+        log.error("Unexpected background task failure", ex);
         // Fallback for unexpected background crashes
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "An unexpected error occurred during processing "+ ex.getMessage()));
+                .body(Map.of("error", "An unexpected error occurred during processing"));
     }
     @ExceptionHandler(RequestNotPermitted.class)
     public ResponseEntity<ErrorResponse> handleRateLimitError(RequestNotPermitted ex, HttpServletRequest request){
         log.error("rate limit exception occurred at path: {}", request.getRequestURI(), ex);
 
-        ErrorResponse body =  ErrorResponse.of(
-                "Too many Requests try again later"+ex.getMessage(),
-                HttpStatus.TOO_MANY_REQUESTS
-                ,
+        ErrorResponse body = ErrorResponse.of(
+                "Too many requests. Please try again later.",
+                HttpStatus.TOO_MANY_REQUESTS,
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "60").body(body);
