@@ -179,3 +179,26 @@ def test_reset_password_ep_bva(client, token, new_pw, confirm_pw, expected_statu
         json={"newPassword": new_pw, "confirmNewPassword": confirm_pw},
     )
     assert resp.status_code == expected_status
+
+
+def test_reset_password_missing_token_param_returns_400(client):
+    """EP: Missing required query parameter `token` should return 400 (not 500)."""
+    resp = client.post(
+        "/api/v1/auth/reset-password",
+        json={"newPassword": "NewPass1!", "confirmNewPassword": "NewPass1!"},
+    )
+    assert resp.status_code == 400
+
+
+@pytest.mark.parametrize("null_field", ["email", "username", "password", "confirmPassword"])
+def test_register_null_fields_return_400(client, null_field):
+    payload = unique_user_payload()
+    payload[null_field] = None  # type: ignore[assignment]
+    resp = client.post("/api/v1/auth/register", json=payload)
+    assert resp.status_code == 400
+
+
+def test_unauthenticated_logout_does_not_crash_500(client):
+    """State/Error-Guessing: Unauthenticated POST /logout should return 200 or 401, never 500."""
+    resp = client.post("/api/v1/auth/logout")
+    assert resp.status_code in (200, 401)

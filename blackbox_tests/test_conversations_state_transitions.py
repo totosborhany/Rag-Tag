@@ -29,11 +29,12 @@ def test_conversation_crud_and_cross_user_isolation(registered_user, make_client
     assert any(c["id"] == conv_id for c in r_list.json()["conversations"])
     assert client_a.get(f"/api/v1/conversations/{conv_id}").status_code == 200
 
-    # 3. Cross-user isolation: User B cannot view or delete User A's conversation
+    # 3. Cross-user isolation: User B cannot view, read messages of, or delete User A's conversation
     client_b = make_client()
     assert client_b.post("/api/v1/auth/register", json=unique_user_payload()).status_code == 201
     try:
         assert client_b.get(f"/api/v1/conversations/{conv_id}").status_code == 404
+        assert client_b.get(f"/api/v1/conversations/{conv_id}/messages").status_code == 404
         assert client_b.delete(f"/api/v1/conversations/{conv_id}").status_code == 404
     finally:
         client_b.delete("/api/v1/users/me")
@@ -45,16 +46,17 @@ def test_conversation_crud_and_cross_user_isolation(registered_user, make_client
 
 
 @pytest.mark.rag
-def test_rag_chat_sse_cache_and_message_deletion_state_transitions(registered_user):
+def test_rag_chat_sse_cache_and_message_deletion_state_transitions(registered_user, make_client):
     """
     Full RAG State Machine:
       NoDocs -> Chat rejected (404)
       DocsIngested -> First Chat streams SSE (sources + delta)
       RepeatedChat -> Cache hit streams SSE + persists USER & ASSISTANT messages
+      Cross-user isolation on POST/DELETE message -> 404
       Delete ASSISTANT msg -> 403 Forbidden
       Delete USER msg -> 204 (cascades to paired ASSISTANT msg)
       Clear Cache -> 204
-      Delete Conversation -> 204
+      Delete Conversation -> 204 (subsequent chat -> 404)
     """
     client, _, _ = registered_user
 
@@ -97,6 +99,15 @@ def test_rag_chat_sse_cache_and_message_deletion_state_transitions(registered_us
     assistant_msg = next(m for m in messages if m["role"] == "ASSISTANT")
     user_msg = next(m for m in messages if m["role"] == "USER")
 
+    # 5b. Cross-user isolation on chat & message deletion
+    client_b = make_client()
+    assert client_b.post("/api/v1/auth/register", json=unique_user_payload()).status_code == 201
+    try:
+        assert client_b.stream_chat(conv_id, "Can User B hijack User A conversation?").status_code == 404
+        assert client_b.delete(f"/api/v1/conversations/{conv_id}/messages/{user_msg['id']}").status_code == 404
+    finally:
+        client_b.delete("/api/v1/users/me")
+
     # 6. Deleting an ASSISTANT message directly is forbidden (403)
     assert client.delete(f"/api/v1/conversations/{conv_id}/messages/{assistant_msg['id']}").status_code == 403
 
@@ -106,7 +117,8 @@ def test_rag_chat_sse_cache_and_message_deletion_state_transitions(registered_us
     after_msgs = client.get(f"/api/v1/conversations/{conv_id}/messages", params={"limit": 10}).json()["messages"]
     assert len(after_msgs) == before_count - 2
 
-    # 8. Clear cache & delete conversation
+    # 8. Clear cache & delete conversation -> chat to deleted conversation returns 404
     assert client.delete("/api/v1/conversations/cache").status_code == 204
     assert client.delete(f"/api/v1/conversations/{conv_id}").status_code == 204
     assert client.get(f"/api/v1/conversations/{conv_id}").status_code == 404
+    assert client.stream_chat(conv_id, "Message after deletion").status_code == 404

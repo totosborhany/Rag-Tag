@@ -60,3 +60,46 @@ def test_document_lifecycle_and_tenant_isolation(registered_user, make_client):
 
     assert client_a.get(f"/api/v1/documents/{doc_id}").status_code == 404
     assert client_a.get("/api/v1/documents").json()["totalItems"] == 0
+
+
+def test_document_delete_and_upload_cache_invalidation_transitions(registered_user):
+    """
+    State Transitions:
+      1. Upload Doc A -> Chat succeeds (200 SSE) -> Delete Doc A -> new uncached query returns 404.
+      2. Upload Doc B -> ask question (cached) -> Upload Doc C (invalidates cache) -> fresh SSE includes Doc C.
+    """
+    client, _, _ = registered_user
+    conv = client.post("/api/v1/conversations", json={"title": "Doc Cache Lifecycle"}).json()
+    conv_id = conv["id"]
+
+    # Upload Doc A
+    r_up_a = client.post(
+        "/api/v1/documents",
+        files=[("file", ("doc_a.txt", make_txt_bytes("Alpha protocol uses port 7443 for vector sync. " * 12), "text/plain"))],
+    )
+    assert r_up_a.status_code == 201
+    doc_a_id = r_up_a.json()["Documents : "][0]["id"]
+
+    sse1 = client.stream_chat(conv_id, "Which port does Alpha protocol use for vector sync?")
+    assert sse1.status_code == 200
+
+    # Delete Doc A -> uncached question now finds 0 documents -> 404
+    assert client.delete(f"/api/v1/documents/{doc_a_id}").status_code == 204
+    sse_after_del = client.stream_chat(conv_id, "Tell me something completely new about Beta module.")
+    assert sse_after_del.status_code == 404
+
+    # Upload Doc B and cache a question, then upload Doc C (triggers cache deletion)
+    assert client.post(
+        "/api/v1/documents",
+        files=[("file", ("doc_b.txt", make_txt_bytes(), "text/plain"))],
+    ).status_code == 201
+    assert client.stream_chat(conv_id, "How does RAG Hub ground answers?").status_code == 200
+
+    assert client.post(
+        "/api/v1/documents",
+        files=[("file", ("doc_c.txt", make_txt_bytes("RAG Hub also supports DOCX and PDF parsing via Tika. " * 10), "text/plain"))],
+    ).status_code == 201
+
+    sse_recomputed = client.stream_chat(conv_id, "How does RAG Hub ground answers?")
+    assert sse_recomputed.status_code == 200
+    assert any(e.event == "sources" for e in sse_recomputed.events)

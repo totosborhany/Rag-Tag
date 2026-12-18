@@ -25,6 +25,35 @@ def test_update_user_all_null_fields_returns_400(registered_user):
 
 
 @pytest.mark.parametrize(
+    "email_val,username_val",
+    [
+        ("", ""),
+        ("   ", "   "),
+        ("", None),
+        (None, "   "),
+    ],
+)
+def test_update_user_blank_strings_return_400(registered_user, email_val, username_val):
+    """EP: Empty or whitespace-only profile updates must be rejected with 400."""
+    client, _, _ = registered_user
+    resp = client.put("/api/v1/users/me", json={"email": email_val, "username": username_val})
+    assert resp.status_code == 400
+
+
+def test_update_user_idempotent_same_values_returns_200(registered_user):
+    """EP: Re-submitting the user's own current email/username must succeed (200, not 409)."""
+    client, user_data, _ = registered_user
+    resp = client.put(
+        "/api/v1/users/me",
+        json={"email": user_data["email"], "username": user_data["username"]},
+    )
+    assert resp.status_code == 200
+    returned = resp.json()["user"]
+    assert returned["email"] == user_data["email"]
+    assert returned["username"] == user_data["username"]
+
+
+@pytest.mark.parametrize(
     "update_mode",
     ["email_only", "username_only", "both"],
 )

@@ -106,3 +106,19 @@ def test_tampered_access_cookie_transitions_to_401(registered_user, make_client)
     bad_client = make_client()
     bad_client.cookies["accessToken"] = "tampered.jwt.token"
     assert bad_client.get("/api/v1/users/me").status_code == 401
+
+
+def test_email_update_transitions_login_credentials(registered_user, make_client):
+    """State Transition: Updating email invalidates login with old email and enables new email."""
+    client, user_data, _ = registered_user
+    new_email = f"changed_{user_data['username']}@example.com"
+
+    r_up = client.put("/api/v1/users/me", json={"email": new_email, "username": None})
+    assert r_up.status_code == 200
+    assert r_up.json()["user"]["email"] == new_email
+
+    c_old = make_client()
+    assert c_old.post("/api/v1/auth/login", json={"email": user_data["email"], "password": user_data["password"]}).status_code == 401
+
+    c_new = make_client()
+    assert c_new.post("/api/v1/auth/login", json={"email": new_email, "password": user_data["password"]}).status_code == 200
