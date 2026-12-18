@@ -31,14 +31,18 @@
 | `AUTH-EP-13` | `POST /auth/forgot-password` | Missing / blank / unknown email | Invalid Partition | `{}`, `""`, unknown email | `400` |
 | `AUTH-EP-14` | `POST /auth/reset-password` | Invalid token + valid password | Invalid Token Partition | `token=invalid-reset-token` | `401` |
 | `AUTH-BVA-03` | `POST /auth/reset-password` | Weak `newPassword` (`len = 7`) | Invalid Below Min | `Short1!` | `400` |
+| `AUTH-EP-15` | `POST /auth/reset-password` | Missing `token` query param | Invalid Missing Param | No `token` param | `400` |
+| `AUTH-EP-16` | `POST /auth/register` | `null` required fields | Invalid Null Partition | `email=null` / `username=null` | `400` |
+| `AUTH-EP-17` | `POST /auth/logout` | Unauthenticated logout | Unauthenticated Partition | No cookies | `200` / `401` |
 
 ### 1.2 User Profile & Password (`/api/v1/users/**`)
 
 | Test ID | Endpoint | Parameter / Condition | Partition / Boundary | Input Sample | Expected HTTP Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | `USR-EP-01` | `PUT /users/me` | Update `email` only / `username` only / both | Valid Partitions | Unique email and/or username | `200` |
-| `USR-EP-02` | `PUT /users/me` | Both `email` and `username` null | Invalid Empty Update | `{"email": null, "username": null}` | `400` |
+| `USR-EP-02` | `PUT /users/me` | Both `email` and `username` null or blank | Invalid Empty Update | `null`, `""`, `"   "` | `400` |
 | `USR-EP-03` | `PUT /users/me` | Duplicate email or username | Conflict Partition | Another user's email / username | `409` |
+| `USR-EP-06` | `PUT /users/me` | Idempotent update (same email & username) | Valid Same-Value Partition | User's own current values | `200` |
 | `USR-BVA-01` | `PUT /users/me/password` | `newPassword` length (min = 8) | Valid Lower Boundary (`len = 8`) | `NewPass1!` | `200` |
 | `USR-BVA-02` | `PUT /users/me/password` | `newPassword` length (min = 8) | Invalid Below Min (`len = 7`) | `NewPa1!` | `400` |
 | `USR-EP-04` | `PUT /users/me/password` | Wrong `oldPassword` | Invalid Old Password | `WrongOld1!` | `400` |
@@ -48,13 +52,14 @@
 
 | Test ID | Endpoint | Parameter / Condition | Partition / Boundary | Input Sample | Expected HTTP Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
+| `DOC-BVA-00` | `POST /documents` | File count `0` (missing `file` part) | Invalid Below Min (`0`) | Missing `file` part | `400` |
 | `DOC-BVA-01` | `POST /documents` | File count (`MAX_FILE_COUNT = 5`) | Valid Min (`1`) & Max (`5`) | 1 file / 5 `.txt` files | `201` |
 | `DOC-BVA-02` | `POST /documents` | File count (`MAX_FILE_COUNT = 5`) | Invalid Above Max (`6`) | 6 `.txt` files | `400` |
-| `DOC-EP-01` | `POST /documents` | Supported extensions | Valid Partitions | `.txt`, `.pdf`, `.docx` | `201` |
-| `DOC-EP-02` | `POST /documents` | Unsupported extensions / MIME | Invalid Partitions | `.exe`, `.png`, no extension | `400` |
+| `DOC-EP-01` | `POST /documents` | Supported extensions (case-insensitive) | Valid Partitions | `.txt`, `.TXT`, `.pdf`, `.docx` | `201` |
+| `DOC-EP-02` | `POST /documents` | Unsupported / corrupt formats | Invalid Partitions | `.exe`, `.png`, no ext, corrupt `.pdf` | `400` / `422` |
 | `DOC-BVA-03` | `POST /documents` | File size (`max-file-size = 10MB`) | Invalid Above Max (`>10MB`) | `10MB + 1KB` `.txt` | `413` |
-| `DOC-BVA-04` | `POST /documents` | Extractable text chunks (`0` chunks) | Invalid Unprocessable Content | Whitespace-only `.txt` | `422` |
-| `DOC-EP-03` | `GET /documents` | `page` & `size` pagination | Valid Partitions | `(0,1)`, `(0,10)`, `(1,5)` | `200` |
+| `DOC-BVA-04` | `POST /documents` | `0`-byte or whitespace-only file | Invalid Unprocessable Content | `b""`, `"   \n\t "` `.txt` | `400` / `422` |
+| `DOC-EP-03` | `GET /documents` | Multi-page `page` & `size` pagination | Valid & Negative/Zero BVA | `(0,2)`, `(1,2)`, `(-1,10)`, `(0,0)` | `200` / `400` |
 | `DOC-EP-04` | `GET` / `DELETE /documents/{id}` | Non-existent or malformed UUID | Invalid Resource Partition | `not-a-uuid`, random UUID | `404` |
 
 ### 1.4 Conversations, Chat SSE & Rate Limiting (`/api/v1/conversations/**`, Filter)
@@ -62,11 +67,15 @@
 | Test ID | Endpoint | Parameter / Condition | Partition / Boundary | Input Sample | Expected HTTP Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | `CONV-EP-01` | `POST /conversations` | `title` valid vs blank/null | Valid vs Invalid Partition | `"Q&A"`, `"A"` vs `""`, `null` | `201` / `400` |
-| `CONV-BVA-01` | `POST /conversations/{id}/messages` | `message` length (`1..500`) | Valid Min (`1`) & Max (`<=500`) | `"?"`, 500-char prompt | `200` (SSE) |
+| `CONV-EP-02` | `GET /conversations` | Multi-page offset pagination | Valid Boundaries | 3 items, `size=2` (`page=0,1,2`) | `200` |
+| `CONV-BVA-01` | `POST /conversations/{id}/messages` | `message` length (`1..500`) | Valid Exact Min (`1`) & Max (`500`) | `"?"`, exact 500-char prompt | `200` (SSE) |
 | `CONV-BVA-02` | `POST /conversations/{id}/messages` | `message` length (`max = 500`) | Invalid Blank & Above Max (`501`) | `""`, `"   "`, `"x" * 501` | `400` |
-| `CONV-BVA-03` | `GET /conversations/{id}/messages` | Empty cursor (`limit = 1`) | Valid Boundary | `limit=1` on empty chat | `200` (`hasNext=false`) |
+| `CONV-EP-03` | `POST /conversations/{id}/messages` | Missing conversation UUID | Invalid Resource Partition | Random UUID | `404` |
+| `CONV-BVA-03` | `GET /conversations/{id}/messages` | Empty & multi-page cursor (`nextCursor`) | Valid Boundaries | `limit=1` empty; `limit=2` across 4 msgs | `200` (`hasNext`) |
+| `CONV-BVA-04` | `GET /conversations/{id}/messages` | Invalid `limit` (`0`, `-1`) | Invalid Below Min | `limit=0`, `limit=-1` | `400` |
 | `RATE-BVA-01` | Any endpoint (`IpRateLimitingFilter`) | IP Bucket (`capacity = 10/min`) | Valid Requests `1..10` | 10 calls from 1 IP | `200` (`Remaining: 9..0`) |
 | `RATE-BVA-02` | Any endpoint (`IpRateLimitingFilter`) | IP Bucket (`capacity = 10/min`) | Exceeded (`11th` call) | 11th call from same IP | `429` (`Retry-After` header) |
+| `RATE-BVA-03` | `POST /conversations/{id}/messages` | `ragLlmLimiter` (`5 req / 60s`) | Valid `1..5` & Exceeded `6th` | 6 chat calls across rotating IPs | `200` (`1..5`), `429` (`6th`) |
 
 ---
 
