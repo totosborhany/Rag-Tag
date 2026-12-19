@@ -4,6 +4,7 @@ package dev.totos.rag_hub.config;
 import dev.totos.rag_hub.security.DelegatingAuthenticationEntryPoint;
 import dev.totos.rag_hub.security.IpRateLimitingFilter;
 import dev.totos.rag_hub.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -36,11 +37,7 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.csrf(csrf -> csrf
-                        .csrfTokenRepository(
-                                CookieCsrfTokenRepository.withHttpOnlyFalse()
-                        )
-                )
+        return http.csrf(AbstractHttpConfigurer::disable)
 
                 .cors(cors -> cors.configurationSource(request -> {
                     org.springframework.web.cors.CorsConfiguration opt = new org.springframework.web.cors.CorsConfiguration();
@@ -59,6 +56,7 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
                         .authenticationEntryPoint(authEntryPoint)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/v1/auth/logout").authenticated()
                         .requestMatchers(
                                 "/api/v1/auth/register",

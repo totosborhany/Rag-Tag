@@ -231,7 +231,31 @@ info.app.description=Enterprise RAG Engine Service
 3. **Build and run the application:**
 ```bash
 ./gradlew bootRun
+```
 
+### Running with Docker (Recommended)
+
+1. **Create an environment file from the template:**
+```bash
+cp .env.example .env
+```
+Fill in `GEMINI_API_KEY`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` (and optionally mail credentials) in `.env`.
+
+2. **Build and start the full stack (App + PostgreSQL/pgvector + Redis):**
+```bash
+docker compose up --build -d
+```
+
+3. **Verify health and view logs:**
+```bash
+curl http://localhost:8080/actuator/health
+docker compose logs -f app
+```
+
+4. **Stop the stack:**
+```bash
+docker compose down        # keeps database and Redis volumes
+docker compose down -v     # removes volumes as well
 ```
 
 

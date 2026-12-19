@@ -1,9 +1,12 @@
+
 package dev.totos.rag_hub.security;
 
 import dev.totos.rag_hub.exception.GlobalExceptionHandler;
 import dev.totos.rag_hub.records.ErrorResponse;
 import dev.totos.rag_hub.service.JwtService;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.MalformedJwtException;
+import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -37,11 +42,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * Module 1 - Authentication &amp; JWT Security.
- * Unit tests for {@link JwtAuthenticationFilter} and {@link DelegatingAuthenticationEntryPoint}
- * (Req 25 - unauthorized access protection, 401 with structured JSON).
- */
 @Tag("unit")
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JwtAuthenticationFilter - cookie-based authentication")
@@ -49,6 +49,7 @@ class JwtAuthenticationFilterTest {
 
     @Mock JwtService jwtService;
     @Mock HandlerExceptionResolver resolver;
+    @Mock FilterChain filterChain;
 
     JwtAuthenticationFilter filter;
     MockHttpServletRequest request;
@@ -69,6 +70,8 @@ class JwtAuthenticationFilterTest {
         SecurityContextHolder.clearContext();
     }
 
+    // Remote authentication tests
+
     @Test
     @DisplayName("valid accessToken cookie -> SecurityContext populated with principal = userId")
     void validToken_authenticates() throws Exception {
@@ -84,11 +87,11 @@ class JwtAuthenticationFilterTest {
         assertThat(auth.isAuthenticated()).isTrue();
         assertThat(auth.getName()).isEqualTo(userId.toString());
         assertThat(auth.getCredentials()).isNull();
-        assertThat(chain.getRequest()).as("request continues down the chain").isSameAs(request);
+        assertThat(chain.getRequest()).isSameAs(request);
     }
 
     @Test
-    @DisplayName("no cookies at all -> anonymous, chain continues (SecurityConfig decides 401 later)")
+    @DisplayName("no cookies -> anonymous, chain continues")
     void noCookies_anonymous() throws Exception {
         filter.doFilter(request, response, chain);
 
@@ -122,11 +125,12 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    @DisplayName("JwtException while parsing -> delegated to resolver as BadCredentialsException, chain stops")
+    @DisplayName("JwtException while parsing -> delegated to resolver as BadCredentialsException")
     void jwtException_resolvedAsBadCredentials() throws Exception {
         request.setCookies(new Cookie("accessToken", "weird"));
         when(jwtService.validateAccessToken("weird")).thenReturn(true);
-        when(jwtService.extractUserIdFromAccess("weird")).thenThrow(new MalformedJwtException("bad"));
+        when(jwtService.extractUserIdFromAccess("weird"))
+                .thenThrow(new MalformedJwtException("bad"));
 
         filter.doFilter(request, response, chain);
 
@@ -134,12 +138,12 @@ class JwtAuthenticationFilterTest {
         verify(resolver).resolveException(eq(request), eq(response), isNull(), ex.capture());
         assertThat(ex.getValue()).isInstanceOf(BadCredentialsException.class)
                 .hasMessageContaining("Invalid or expired JWT token");
-        assertThat(chain.getRequest()).as("chain must not continue").isNull();
+        assertThat(chain.getRequest()).isNull();
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 
     @Test
-    @DisplayName("entry point delegates authentication failures to the MVC exception resolver")
+    @DisplayName("entry point delegates authentication failures to MVC exception resolver")
     void entryPoint_delegatesToResolver() {
         var entryPoint = new DelegatingAuthenticationEntryPoint(resolver);
         var failure = new InsufficientAuthenticationException("Full authentication is required");
@@ -150,7 +154,7 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    @DisplayName("resolved AuthenticationException becomes a structured 401 JSON ErrorResponse")
+    @DisplayName("AuthenticationException becomes structured 401 JSON ErrorResponse")
     void authenticationException_mapsTo401() {
         ResponseEntity<ErrorResponse> res = new GlobalExceptionHandler()
                 .handleAuthenticationException(new BadCredentialsException("x"), request);
@@ -162,5 +166,82 @@ class JwtAuthenticationFilterTest {
         assertThat(res.getBody().error()).contains("Invalid or expired credentials");
         assertThat(res.getBody().timestamp()).isNotNull();
         verify(resolver, never()).resolveException(any(), any(), any(), any());
+    }
+
+    // Local conversation-management test commit additions
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/v1/auth/register",
+            "/api/v1/auth/login",
+            "/api/v1/auth/refresh",
+            "/api/v1/auth/forgot-password",
+            "/api/v1/auth/reset-password",
+            "/actuator/health",
+            "/actuator/info",
+            "/v3/api-docs/swagger-config",
+            "/swagger-ui/index.html",
+            "/swagger-ui.html"
+    })
+    void shouldSkipPublicEndpointsEvenWhenExpiredAccessTokenCookieIsPresent(String path)
+            throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", path);
+        req.setServletPath(path);
+        req.setCookies(new Cookie("accessToken", "expired-jwt-token"));
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        when(jwtService.validateAccessToken("expired-jwt-token"))
+                .thenThrow(new ExpiredJwtException(null, null, "JWT expired"));
+
+        filter.doFilter(req, res, filterChain);
+
+        verify(filterChain).doFilter(req, res);
+        verifyNoInteractions(jwtService, resolver);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/v1/auth/logout",
+            "/api/v1/users/me",
+            "/api/v1/conversations",
+            "/api/v1/documents"
+    })
+    void shouldFilterProtectedEndpointsAndResolveJwtExceptionAsBadCredentials(String path)
+            throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", path);
+        req.setServletPath(path);
+        req.setCookies(new Cookie("accessToken", "expired-jwt-token"));
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        when(jwtService.validateAccessToken("expired-jwt-token"))
+                .thenThrow(new ExpiredJwtException(null, null, "JWT expired"));
+
+        filter.doFilter(req, res, filterChain);
+
+        verify(filterChain, never()).doFilter(any(), any());
+        verify(resolver).resolveException(
+                eq(req), eq(res), isNull(), any(BadCredentialsException.class));
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    void shouldAuthenticateProtectedEndpointWithValidAccessTokenCookie() throws Exception {
+        UUID userId = UUID.randomUUID();
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users/me");
+        req.setServletPath("/api/v1/users/me");
+        req.setCookies(new Cookie("accessToken", "valid-jwt-token"));
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        when(jwtService.validateAccessToken("valid-jwt-token")).thenReturn(true);
+        when(jwtService.extractUserIdFromAccess("valid-jwt-token")).thenReturn(userId);
+
+        filter.doFilter(req, res, filterChain);
+
+        verify(filterChain).doFilter(req, res);
+        verifyNoInteractions(resolver);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        assertThat(SecurityContextHolder.getContext().getAuthentication().getName())
+                .isEqualTo(userId.toString());
     }
 }
