@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.3.5'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'jacoco'
 }
 
 group = 'dev.totos'
@@ -73,4 +74,48 @@ dependencyManagement {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+// ===================================================================
+// CSC411 V&V - Unit test suites (Modules 1-3 of the SUT documentation)
+// ===================================================================
+// ./gradlew unitTest    -> all passing unit tests (tag "unit", minus "known-defect")
+// ./gradlew defectTest  -> defect-revealing tests that are EXPECTED TO FAIL until the SUT is fixed
+// ./gradlew jacocoTestReport -> coverage report of the unit suite (build/reports/jacoco)
+def configureUnitTestTask = { Test t ->
+	t.group = 'verification'
+	t.testClassesDirs = sourceSets.test.output.classesDirs
+	t.classpath = sourceSets.test.runtimeClasspath
+	t.jvmArgs '-XX:+EnableDynamicAgentLoading', '-Xshare:off'
+	t.testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+tasks.register('unitTest', Test) {
+	description = 'Runs the JUnit 5 + Mockito unit tests (no DB / Redis / LLM needed).'
+	configureUnitTestTask(it)
+	useJUnitPlatform {
+		includeTags 'unit'
+		excludeTags 'known-defect'
+	}
+	finalizedBy 'jacocoTestReport'
+}
+
+tasks.register('defectTest', Test) {
+	description = 'Runs the defect-revealing unit tests (expected to fail on the current SUT).'
+	configureUnitTestTask(it)
+	ignoreFailures = true
+	useJUnitPlatform {
+		includeTags 'known-defect'
+	}
+}
+
+jacocoTestReport {
+	executionData.setFrom(fileTree(layout.buildDirectory.dir('jacoco')).include('unitTest.exec'))
+	reports {
+		xml.required = true
+		html.required = true
+	}
 }
