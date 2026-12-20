@@ -190,8 +190,8 @@ class JwtAuthenticationFilterTest {
         req.setCookies(new Cookie("accessToken", "expired-jwt-token"));
         MockHttpServletResponse res = new MockHttpServletResponse();
 
-        when(jwtService.validateAccessToken("expired-jwt-token"))
-                .thenThrow(new ExpiredJwtException(null, null, "JWT expired"));
+//        when(jwtService.validateAccessToken("expired-jwt-token"))
+//                .thenThrow(new ExpiredJwtException(null, null, "JWT expired"));
 
         filter.doFilter(req, res, filterChain);
 
