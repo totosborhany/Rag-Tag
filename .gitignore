@@ -38,3 +38,10 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Black-box pytest suite ###
+blackbox_tests/.venv/
+blackbox_tests/reports/
+blackbox_tests/.pytest_cache/
+**/__pycache__/
+*.pyc
