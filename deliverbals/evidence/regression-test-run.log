@@ -1,0 +1,36 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses
+
+> Task :test
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Manual Cache Clear & Rate-Limiter Fallback (Req 22, 24) > processMessageFallback emits 429 Too Many Requests ApiException PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Manual Cache Clear & Rate-Limiter Fallback (Req 22, 24) > deleteMycachedAnswers deletes only this user's CACHE vectors in PgVector PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss + Real HTTP SSE Streaming & Upstream Failure (Req 19, 21) > streams sources -> delta chunks -> completion, updates quota, trims Redis history, saves assistant & semantic cache PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss + Real HTTP SSE Streaming & Upstream Failure (Req 19, 21) > upstream LLM error (5xx -> 502) emits sources followed by SSE error event PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss, Quota & Empty Context Guards (Req 21, 23) > cache miss for missing or foreign conversation throws 404 Not Found PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss, Quota & Empty Context Guards (Req 21, 23) > cache miss with no uploaded document context throws 404 Not Found PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss, Quota & Empty Context Guards (Req 21, 23) > monthly token quota reached emits 400 ApiException without calling LLM or DB PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Semantic Cache Hit Path (Req 20) > Redis error during cache hit emits graceful SSE error event PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Semantic Cache Hit Path (Req 20) > cache hit for non-existent or foreign conversation throws 404 PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Semantic Cache Hit Path (Req 20) > cache hit (>= 0.93) emits sources -> delta without consuming quota, saves Q&A pair, and trims Redis to 10 items PASSED
+
+SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > saves semantic cache Document with exact metadata keys (userId, type=CACHE, answer, sources, id, conversationId) PASSED
+
+SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > safely defaults null optional fields (answer, sources, conversationId) without throwing PASSED
+
+SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > catches and logs VectorStore exceptions without propagating out of async cache save PASSED

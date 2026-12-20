@@ -62,6 +62,7 @@ dependencies {
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'io.projectreactor:reactor-test'
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 	testImplementation 'org.testcontainers:junit-jupiter'
 	testImplementation 'org.testcontainers:postgresql'
@@ -77,20 +78,34 @@ dependencyManagement {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	description = 'Runs all non-defect tests (unit, repository, webmvc, integration), excluding explicitly tagged known-defect tests.'
+	useJUnitPlatform {
+		excludeTags 'known-defect'
+	}
+	jvmArgs '-XX:+EnableDynamicAgentLoading', '-Xshare:off'
+	systemProperty 'tika.config', file('src/test/resources/tika-config.xml').absolutePath
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat 'full'
+	}
 }
 
 // ===================================================================
-// CSC411 V&V - Unit test suites (Modules 1-3 of the SUT documentation)
+// CSC411 V&V - Categorized Test Suites & JaCoCo Coverage
 // ===================================================================
-// ./gradlew unitTest    -> all passing unit tests (tag "unit", minus "known-defect")
-// ./gradlew defectTest  -> defect-revealing tests that are EXPECTED TO FAIL until the SUT is fixed
-// ./gradlew jacocoTestReport -> coverage report of the unit suite (build/reports/jacoco)
-def configureUnitTestTask = { Test t ->
+// ./gradlew test             -> all passing tests across all levels (excludes "known-defect")
+// ./gradlew unitTest         -> isolated JUnit 5 + Mockito unit tests (tag "unit", minus "known-defect")
+// ./gradlew repositoryTest   -> @DataJpaTest repository tests with PostgreSQL Testcontainer (tag "repository")
+// ./gradlew webMvcTest       -> @WebMvcTest controller + security slice tests (tag "webmvc")
+// ./gradlew integrationTest  -> @SpringBootTest end-to-end integration tests (tag "integration")
+// ./gradlew defectTest       -> defect-revealing tests tagged "known-defect" (expected to fail while open)
+// ./gradlew jacocoTestReport -> coverage report aggregating all generated *.exec data in build/jacoco/
+def configureTaggedTestTask = { Test t ->
 	t.group = 'verification'
 	t.testClassesDirs = sourceSets.test.output.classesDirs
 	t.classpath = sourceSets.test.runtimeClasspath
 	t.jvmArgs '-XX:+EnableDynamicAgentLoading', '-Xshare:off'
+	t.systemProperty 'tika.config', file('src/test/resources/tika-config.xml').absolutePath
 	t.testLogging {
 		events 'passed', 'skipped', 'failed'
 		exceptionFormat 'full'
@@ -98,8 +113,8 @@ def configureUnitTestTask = { Test t ->
 }
 
 tasks.register('unitTest', Test) {
-	description = 'Runs the JUnit 5 + Mockito unit tests (no DB / Redis / LLM needed).'
-	configureUnitTestTask(it)
+	description = 'Runs all JUnit 5 + Mockito unit tests (no DB / Redis / LLM needed).'
+	configureTaggedTestTask(it)
 	useJUnitPlatform {
 		includeTags 'unit'
 		excludeTags 'known-defect'
@@ -107,9 +122,36 @@ tasks.register('unitTest', Test) {
 	finalizedBy 'jacocoTestReport'
 }
 
+tasks.register('repositoryTest', Test) {
+	description = 'Runs @DataJpaTest repository tests against PostgreSQL Testcontainer.'
+	configureTaggedTestTask(it)
+	useJUnitPlatform {
+		includeTags 'repository'
+		excludeTags 'known-defect'
+	}
+}
+
+tasks.register('webMvcTest', Test) {
+	description = 'Runs @WebMvcTest controller and Spring Security slice tests.'
+	configureTaggedTestTask(it)
+	useJUnitPlatform {
+		includeTags 'webmvc'
+		excludeTags 'known-defect'
+	}
+}
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs @SpringBootTest end-to-end integration tests with Testcontainers.'
+	configureTaggedTestTask(it)
+	useJUnitPlatform {
+		includeTags 'integration'
+		excludeTags 'known-defect'
+	}
+}
+
 tasks.register('defectTest', Test) {
-	description = 'Runs the defect-revealing unit tests (expected to fail on the current SUT).'
-	configureUnitTestTask(it)
+	description = 'Runs defect-revealing tests tagged known-defect (expected to fail while open).'
+	configureTaggedTestTask(it)
 	ignoreFailures = true
 	useJUnitPlatform {
 		includeTags 'known-defect'
@@ -117,9 +159,10 @@ tasks.register('defectTest', Test) {
 }
 
 jacocoTestReport {
-	executionData.setFrom(fileTree(layout.buildDirectory.dir('jacoco')).include('unitTest.exec'))
+	executionData.setFrom(fileTree(layout.buildDirectory.dir('jacoco')).include('*.exec'))
 	reports {
 		xml.required = true
+		csv.required = true
 		html.required = true
 	}
 }

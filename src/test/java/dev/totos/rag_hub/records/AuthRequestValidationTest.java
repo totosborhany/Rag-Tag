@@ -126,8 +126,7 @@ class AuthRequestValidationTest {
 
         @ParameterizedTest(name = "special char ''{0}''")
         @ValueSource(strings = {"*", "-", ".", "?", "~"})
-        @Tag("known-defect")
-        @DisplayName("DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule")
+        @DisplayName("common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6)")
         void otherSpecialCharacters(String special) {
             // Req 1 says "a special character"; the regex only accepts @#$%^&+=!_ so e.g. "Abcdef1*" is refused.
             assertThat(invalidFields(register(VALID_EMAIL, VALID_USERNAME, "Abcdef1" + special))).isEmpty();

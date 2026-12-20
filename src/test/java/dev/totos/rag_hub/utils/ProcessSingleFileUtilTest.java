@@ -203,8 +203,7 @@ class ProcessSingleFileUtilTest {
     }
 
     @Test
-    @Tag("known-defect")
-    @DisplayName("DEFECT: a ~4,400-token text must be split into several <=500-token chunks")
+    @DisplayName("a ~4,400-token text is split into several <=500-token chunks (regression for D5)")
     void longText_isChunked() throws Exception {
         // Req 11 "split into token chunks". Spring AI 1.0.0-M6's TokenTextSplitter.Builder does not initialise
         // its fields, so with only withChunkSize/withMinChunkSizeChars set, maxNumChunks == 0: the split loop never

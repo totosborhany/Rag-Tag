@@ -305,8 +305,7 @@ class JwtServiceTest {
         }
 
         @Test
-        @Tag("known-defect")
-        @DisplayName("DEFECT: two refresh tokens issued for the same user in the same second must differ")
+        @DisplayName("two refresh tokens issued for the same user in the same second differ (regression for D2)")
         void rotationWithinSameSecond_mustProduceNewToken() {
             // Req 3: "rotates the token pair". The SUT builds tokens only from (sub, iat, exp) with
             // second-precision timestamps and no unique 'jti', so a rotation inside the same second

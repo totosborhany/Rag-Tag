@@ -258,4 +258,59 @@ docker compose down        # keeps database and Redis volumes
 docker compose down -v     # removes volumes as well
 ```
 
+---
+
+## System Version & Key Dependencies
+
+- **Application Version:** `0.0.1-SNAPSHOT` (`info.app.version=1.0.0`)
+- **Runtime & Framework:** Java 21, Spring Boot `3.3.5`, Spring AI `1.0.0-M6`
+- **Core Dependencies (`build.gradle`):**
+  - Spring Boot Starters: Web, WebFlux, Security, Data JPA, Data Redis (+ Reactive), Validation, Actuator, AOP, Mail
+  - Spring AI: OpenAI Starter (Gemini OpenAI-compatible API), PgVector Store Starter, Apache Tika Document Reader
+  - Security & Resilience: `jjwt 0.12.5`, `bucket4j-core` / `bucket4j-redis 8.10.1`, `resilience4j-spring-boot3 2.2.0`
+  - Database & API Docs: PostgreSQL JDBC driver, SpringDoc OpenAPI `2.6.0`, Lombok
+  - Testing & Coverage: JUnit 5, Mockito, AssertJ, Spring Security Test, Testcontainers `1.21.4` (`pgvector/pgvector:pg16`, `redis:7-alpine`), JaCoCo
+
+---
+
+## Running Automated Tests (CSC411 V&V)
+
+Requires **JDK 21** (and a running **Docker** daemon for Testcontainers repository and integration suites).
+
+| Command | Scope |
+|---|---|
+| `./gradlew test` | Runs the complete non-defect suite across all test levels (323 tests, excludes `known-defect`) |
+| `./gradlew unitTest` | Runs isolated JUnit 5 + Mockito unit tests (`@Tag("unit")`, 281 tests) and generates JaCoCo report |
+| `./gradlew repositoryTest` | Runs `@DataJpaTest` repository tests against PostgreSQL Testcontainer (`@Tag("repository")`, 15 tests) |
+| `./gradlew webMvcTest` | Runs `@WebMvcTest` controller + Spring Security slice tests (`@Tag("webmvc")`, 19 tests) |
+| `./gradlew integrationTest` | Runs `@SpringBootTest` end-to-end integration tests with PostgreSQL/PgVector & Redis (`@Tag("integration")`, 8 tests) |
+| `./gradlew defectTest` | Runs tests explicitly tagged `@Tag("known-defect")` (`ignoreFailures = true`) |
+| `./gradlew test jacocoTestReport` | Runs full suite and writes aggregated JaCoCo HTML/XML/CSV coverage reports to `build/reports/jacoco/test/` |
+
+---
+
+## Team Members & Contributions (CSC411 Term Project)
+
+| Student Name | Student ID | Verified Contributions |
+|---|---|---|
+| **Ahmed Abdelrahman** | `320230152` | RAG Hub backend implementation, SUT documentation, Module 4 (Conversation & Message Management) 4-layer test suite (Unit, `@DataJpaTest`, `@WebMvcTest`, `@SpringBootTest` Integration), Testcontainers & Gradle/JaCoCo infrastructure, D1–D6 defect fixes & regression verification, `deliverbals/` organization |
+| **Mazen Hatem** | `320230207` | Modules 1–3 unit test suite (234 tests across Auth, User Profile, Document Ingestion + real Tika parsing), EP/BVA & state-transition design, discovery of defects D1–D6 (`TESTING.md`), initial JaCoCo/Gradle unit task setup, `SecurityConfig` compile fix |
+| **Amr Mahmoud** | `320230204` | *(Pending commits / individual reflection — Modules 5–6, performance benchmarks, and CI execution evidence tracked in `deliverbals/`)* |
+
+---
+
+## CSC411 Submission Artifacts
+
+All verification and validation deliverables are organized in a flat structure under [`deliverbals/`](deliverbals/README.md):
+- **Index & Checklist:** [`deliverbals/README.md`](deliverbals/README.md)
+- **Planning, Architecture, Risks & Review:** [`deliverbals/planning-and-design.md`](deliverbals/planning-and-design.md)
+- **Test Design & Traceability:** [`deliverbals/test-design-and-traceability.md`](deliverbals/test-design-and-traceability.md)
+- **Automated Testing & Coverage:** [`deliverbals/testing-and-coverage.md`](deliverbals/testing-and-coverage.md)
+- **Performance Testing (Pending):** [`deliverbals/performance-testing.md`](deliverbals/performance-testing.md)
+- **Defects & Regression (D1–D6 + Open Findings):** [`deliverbals/defects-and-regression.md`](deliverbals/defects-and-regression.md)
+- **CI, Completion & Release Recommendation:** [`deliverbals/ci-and-completion.md`](deliverbals/ci-and-completion.md)
+- **Individual Reflections:** [`reflection-ahmed-abdelrahman.md`](deliverbals/reflection-ahmed-abdelrahman.md), [`reflection-amr-mahmoud-PENDING.md`](deliverbals/reflection-amr-mahmoud-PENDING.md), [`reflection-mazen-hatem-PENDING.md`](deliverbals/reflection-mazen-hatem-PENDING.md)
+- **Supporting Raw Evidence:** [`deliverbals/evidence/`](deliverbals/evidence/)
+
+
 

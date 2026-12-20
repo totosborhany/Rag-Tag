@@ -76,8 +76,7 @@ class CookieUtilsTest {
     }
 
     @Test
-    @Tag("known-defect")
-    @DisplayName("DEFECT: clear cookies must use the same Path as the cookies they delete")
+    @DisplayName("clear cookies use the same Path as the cookies they delete (regression for D1)")
     void clearCookies_mustMatchOriginalPath() {
         // Req 4 "clearing authentication cookies": a browser only deletes a cookie when name+domain+PATH
         // match. The SUT sets accessToken on /api/v1/ and refreshToken on /api/v1/auth/refresh, but clears

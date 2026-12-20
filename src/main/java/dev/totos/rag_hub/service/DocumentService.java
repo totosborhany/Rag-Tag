@@ -40,16 +40,23 @@ DocumentService(DocumentRepository documentRepository, ProcessSingleFileUtil Pro
 }
     @Transactional
    public List<Document> ingestFile(UUID userId, List<MultipartFile> files) throws IOException {
-        List<CompletableFuture<Document>> documents = new ArrayList<>();
-        for(MultipartFile file :files) {
+        List<String> validatedExtensions = new ArrayList<>(files.size());
+        for (MultipartFile file : files) {
             String extension = validateFile(file);
-            if(!(file.isEmpty())){
-
-                File tempFile = File.createTempFile("upload-", "." + extension);
-                file.transferTo(tempFile);
-                FileSystemResource resource = new FileSystemResource(tempFile);
-               documents.add(ProcessSingleFileUtil.processSingleFile(file,userId, resource,tempFile));
+            if (file.isEmpty()) {
+                throw new ApiException("Empty file uploads are not allowed.", HttpStatus.BAD_REQUEST);
             }
+            validatedExtensions.add(extension);
+        }
+
+        List<CompletableFuture<Document>> documents = new ArrayList<>();
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+            String extension = validatedExtensions.get(i);
+            File tempFile = File.createTempFile("upload-", "." + extension);
+            file.transferTo(tempFile);
+            FileSystemResource resource = new FileSystemResource(tempFile);
+            documents.add(ProcessSingleFileUtil.processSingleFile(file, userId, resource, tempFile));
         }
         List<Document> finalDocuments = documents.stream().map(CompletableFuture::join).toList();
         documentRepository.saveAll(finalDocuments);

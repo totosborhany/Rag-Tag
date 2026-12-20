@@ -1,0 +1,95 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :clean
+
+> Task :compileJava
+Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+> Task :compileTestJava
+> Task :processTestResources
+> Task :testClasses
+
+> Task :defectTest
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule > special char '*' FAILED
+    java.lang.AssertionError: 
+    Expecting empty but was: ["password", "confirmPassword"]
+        at dev.totos.rag_hub.records.AuthRequestValidationTest$Register.otherSpecialCharacters(AuthRequestValidationTest.java:133)
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule > special char '-' FAILED
+    java.lang.AssertionError: 
+    Expecting empty but was: ["password", "confirmPassword"]
+        at dev.totos.rag_hub.records.AuthRequestValidationTest$Register.otherSpecialCharacters(AuthRequestValidationTest.java:133)
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule > special char '.' FAILED
+    java.lang.AssertionError: 
+    Expecting empty but was: ["password", "confirmPassword"]
+        at dev.totos.rag_hub.records.AuthRequestValidationTest$Register.otherSpecialCharacters(AuthRequestValidationTest.java:133)
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule > special char '?' FAILED
+    java.lang.AssertionError: 
+    Expecting empty but was: ["password", "confirmPassword"]
+        at dev.totos.rag_hub.records.AuthRequestValidationTest$Register.otherSpecialCharacters(AuthRequestValidationTest.java:133)
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > DEFECT: common special characters outside @#$%^&+=!_ should also satisfy the rule > special char '~' FAILED
+    java.lang.AssertionError: 
+    Expecting empty but was: ["password", "confirmPassword"]
+        at dev.totos.rag_hub.records.AuthRequestValidationTest$Register.otherSpecialCharacters(AuthRequestValidationTest.java:133)
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > DEFECT: an empty (0-byte) supported file must be rejected, not silently skipped FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+        at dev.totos.rag_hub.service.DocumentServiceTest$Ingestion.emptyFile_mustBeRejected(DocumentServiceTest.java:232)
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > DEFECT: a batch with one invalid file must be rejected BEFORE any file is embedded FAILED
+    org.mockito.exceptions.verification.NeverWantedButInvoked: 
+    processSingleFileUtil.processSingleFile(
+        <any>,
+        <any>,
+        <any>,
+        <any>
+    );
+    Never wanted here:
+    -> at dev.totos.rag_hub.utils.ProcessSingleFileUtil.processSingleFile(ProcessSingleFileUtil.java:37)
+    But invoked here:
+    -> at dev.totos.rag_hub.service.DocumentService.ingestFile(DocumentService.java:51) with arguments: [org.springframework.mock.web.MockMultipartFile@5d01a2eb, dd6f6033-8dea-418c-980e-84656160f313, file [/tmp/upload-310972176979816467.txt], /tmp/upload-310972176979816467.txt]
+        at app//dev.totos.rag_hub.utils.ProcessSingleFileUtil.processSingleFile(ProcessSingleFileUtil.java:37)
+        at app//dev.totos.rag_hub.service.DocumentServiceTest$Ingestion.mixedBatch_mustValidateAllFilesFirst(DocumentServiceTest.java:245)
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > DEFECT: two refresh tokens issued for the same user in the same second must differ PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > DEFECT: clear cookies must use the same Path as the cookies they delete FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: "/api/v1/"
+     but was: "/"
+        at java.base@21.0.13.0.3/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+        at java.base@21.0.13.0.3/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+        at app//dev.totos.rag_hub.utils.CookieUtilsTest.clearCookies_mustMatchOriginalPath(CookieUtilsTest.java:86)
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > DEFECT: a ~4,400-token text must be split into several <=500-token chunks FAILED
+    java.lang.AssertionError: 
+    Expecting actual:
+      1
+    to be greater than:
+      1
+        at dev.totos.rag_hub.utils.ProcessSingleFileUtilTest.longText_isChunked(ProcessSingleFileUtilTest.java:215)
+
+10 tests completed, 9 failed
+There were failing tests. See the report at: file:///home/totos_aboelshuur/programming/rag-hub/build/reports/tests/defectTest/index.html
+
+[Incubating] Problems report is available at: file:///home/totos_aboelshuur/programming/rag-hub/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 48s
+6 actionable tasks: 6 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html

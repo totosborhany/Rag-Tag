@@ -224,35 +224,22 @@ class DocumentServiceTest {
         }
 
         @Test
-        @Tag("known-defect")
-        @DisplayName("DEFECT: an empty (0-byte) supported file must be rejected, not silently skipped")
-        void emptyFile_mustBeRejected() {
-            // Req 10: "empty uploads ... are rejected". The SUT skips empty files without error, so the
-            // request succeeds with "0 documents have been successfully uploaded" (HTTP 201).
+        @DisplayName("an empty (0-byte) supported file is rejected before any processing (regression for D3)")
+        void emptyFile_mustBeRejected() throws Exception {
             assertThatThrownBy(() -> documentService.ingestFile(userId, List.of(file("empty.txt", TXT, ""))))
-                    .isInstanceOf(ApiException.class);
+                    .isInstanceOfSatisfying(ApiException.class,
+                            ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST));
+            verify(processSingleFileUtil, never()).processSingleFile(any(), any(), any(), any());
         }
 
         @Test
-        @Tag("known-defect")
-        @DisplayName("DEFECT: a batch with one invalid file must be rejected BEFORE any file is embedded")
+        @DisplayName("a batch with one invalid file is rejected BEFORE any file is embedded (regression for D4)")
         void mixedBatch_mustValidateAllFilesFirst() throws Exception {
-            // Validation is interleaved with (async) processing: good.txt is parsed and embedded into PgVector,
-            // then bad.exe throws 400 and no DB row is saved -> orphan embeddings that the user can never delete.
             List<MultipartFile> files = List.of(file("good.txt", TXT, "hello"), file("bad.exe", PDF, "x"));
 
             assertThatThrownBy(() -> documentService.ingestFile(userId, files)).isInstanceOf(ApiException.class);
             verify(processSingleFileUtil, never()).processSingleFile(any(), any(), any(), any());
         }
-    }
-
-    @Test
-    @DisplayName("empty file is skipped (current behaviour) - nothing processed")
-    void emptyFile_isSkipped() throws Exception {
-        List<Document> docs = documentService.ingestFile(userId, List.of(file("empty.txt", TXT, "")));
-
-        assertThat(docs).isEmpty();
-        verify(processSingleFileUtil, never()).processSingleFile(any(), any(), any(), any());
     }
 
     @Nested
