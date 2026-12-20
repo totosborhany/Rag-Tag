@@ -19,11 +19,15 @@
 | **D6** | 1, 5, 8 | Low | `RegisterRequest`, `ResetPasswordRecord`, `UserPasswordRecord` | **Closed (Fixed & Confirmed)** | Password regex rejected common special characters (`*`, `-`, `.`, `?`, `~`) |
 | **D7** | 15 | High | `Conversation#getUserId` | **Open** | Infinite recursion (`return getUserId();`) throws `StackOverflowError` if invoked |
 | **D8** | 15–18 | Medium | `ConversationRepository`, `ChatMessageRepository` | **Open** | Imports `io.lettuce.core.dynamic.annotation.Param` instead of Spring Data `@Param` |
-| **D9** | 17 | Medium | `ConversationService#getMessagesForConversation` | **Open** | Nonexistent / unowned conversation returns `200 []` instead of `404` |
+| **D9** | 17 | Medium | `ConversationService#getMessagesForConversation` | **Open** | Nonexistent / unowned conversation returns `200 []` instead of `404`. **Also reproduced by the black-box suite** (`test_conversation_crud_and_cross_user_isolation`, [log](evidence/blackbox/pytest-run.log)) |
 | **D10** | 17 | Medium | `ChatMessageRepository#findByConversationIdAndUserIdAndCreatedAtBefore` | **Open** | Strict `createdAt < :before` without secondary `id` tie-breaker can drop co-timestamped boundary rows |
 | **D11** | 17 | Low | `ChatMessageRepository#findMessages` | **Open** | Unused query method takes `LocalDateTime` for an `Instant` column |
 | **D12** | 18 | Low | `ConversationService#deleteMessage` | **Open** | Unused `idsToDelete` list; swallows PgVector exceptions via `System.out.println(e)` |
 | **D13** | 17, 25 | Low | `GlobalExceptionHandler#handleMethodArgumentTypeMismatchException` | **Open** | Malformed query parameters return `404` instead of `400` |
+| **D14** | 14 | Low | `DocumentController#deleteMyDocument` | **Open** | Dead local `response` map built then discarded (SpotBugs `DLS_DEAD_LOCAL_STORE`, PMD `UnusedLocalVariable`) |
+| **D15** | 11 | Low | `ProcessSingleFileUtil#processSingleFile` | **Open** | Return value of `tempFile.delete()` ignored, so failed temp-file cleanup is silent (SpotBugs `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE`) |
+| **D16** | 5, 25 | Medium | `GlobalExceptionHandler` (no `MissingServletRequestParameterException` handler) | **Open** | `POST /auth/reset-password` without the required `token` query parameter returns **`500`** instead of `400`. Found by black-box test `test_reset_password_missing_token_param_returns_400` |
+| **D17** | 10, 25 | Medium | `GlobalExceptionHandler` (no `MissingServletRequestPartException` handler) | **Open** | `POST /documents` without the `files` multipart part returns **`500`** instead of `400`. Found by black-box test `test_upload_zero_files_missing_part_returns_400`. Same root cause as D16: missing request input falls through to the generic `500` handler |
 | **ENV-1** | 11 | Medium | Host Tika / `TesseractOCRParser` | **Mitigated (Test Config)** | Blank PDF failed with `TikaException` when host had `tesseract` without `eng` tessdata; excluded `TesseractOCRParser` in `src/test/resources/tika-config.xml` |
 
 ---
@@ -79,3 +83,16 @@
 After promoting D1–D6 out of `@Tag("known-defect")` and completing Modules 5–6, the complete verification suite passed with zero failures:
 - `./gradlew clean test jacocoTestReport --no-daemon` → **408 passed, 0 failed, 0 skipped** ([evidence/regression-test-run.log](evidence/regression-test-run.log))
 - Breakdown by tag: `unit` (`362/362`), `repository` (`15/15`), `webmvc` (`19/19`), `integration` (`12/12`), `known-defect` (`0/0` open).
+
+## 4. Black-Box (System-Level) Findings
+
+Own execution of the black-box `pytest` suite against a running server (`-m "not rag"`):
+**78 passed, 4 failed, 16 deselected (RAG tests need a Gemini key)**. See the [log](evidence/blackbox/pytest-run.log) and [HTML report](evidence/blackbox/report.html).
+GitHub Actions run [`50609462877`](https://github.com/totosborhany/Rag-Tag/actions/runs/50609462877) produced the same result.
+
+| Failing test | Classification |
+|---|---|
+| `test_reset_password_missing_token_param_returns_400` (got `500`) | **SUT defect → D16** |
+| `test_upload_zero_files_missing_part_returns_400` (got `500`) | **SUT defect → D17** |
+| `test_conversation_crud_and_cross_user_isolation` (`/messages` got `200`) | **SUT defect, already registered as D9**, now reproduced independently at system level |
+| `test_forgot_password_invalid_partitions[payload3-400]` (unknown email got `200`) | **Test-oracle error, not a defect.** The generic `200` for unknown emails is deliberate: it stops attackers from learning which emails are registered. It is verified by `AuthServiceTest` ("no account enumeration") and `AuthControllerTest#forgot_genericResponse`. The test's expected value should be `200`. |

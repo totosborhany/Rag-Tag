@@ -1,0 +1,108 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: <project-root>/blackbox_tests
+configfile: pytest.ini
+plugins: anyio-4.16.0, html-4.2.0, metadata-3.1.1
+collected 98 items / 16 deselected / 82 selected
+
+blackbox_tests/test_auth_ep_bva.py .......................F...F.....     [ 40%]
+blackbox_tests/test_auth_state_transitions.py ....                       [ 45%]
+blackbox_tests/test_conversations_ep_bva.py .............                [ 60%]
+blackbox_tests/test_conversations_state_transitions.py F                 [ 62%]
+blackbox_tests/test_documents_ep_bva.py F..............                  [ 80%]
+blackbox_tests/test_rate_limit_bva.py .                                  [ 81%]
+blackbox_tests/test_users_ep_bva.py ...............                      [100%]
+
+=================================== FAILURES ===================================
+____________ test_forgot_password_invalid_partitions[payload3-400] _____________
+
+client = <conftest.RagHubClient object at 0x7f3098789d50>
+payload = {'email': 'nonexistent_blackbox_user@example.com'}
+expected_status = 400
+
+    @pytest.mark.parametrize(
+        "payload,expected_status",
+        [
+            ({}, 400),
+            ({"email": ""}, 400),
+            ({"email": "   "}, 400),
+            ({"email": "nonexistent_blackbox_user@example.com"}, 400),
+        ],
+    )
+    def test_forgot_password_invalid_partitions(client, payload, expected_status):
+        resp = client.post("/api/v1/auth/forgot-password", json=payload)
+>       assert resp.status_code == expected_status
+E       assert 200 == 400
+E        +  where 200 = <Response [200 ]>.status_code
+
+blackbox_tests/test_auth_ep_bva.py:161: AssertionError
+_____________ test_reset_password_missing_token_param_returns_400 ______________
+
+client = <conftest.RagHubClient object at 0x7f309878b050>
+
+    def test_reset_password_missing_token_param_returns_400(client):
+        """EP: Missing required query parameter `token` should return 400 (not 500)."""
+        resp = client.post(
+            "/api/v1/auth/reset-password",
+            json={"newPassword": "NewPass1!", "confirmNewPassword": "NewPass1!"},
+        )
+>       assert resp.status_code == 400
+E       assert 500 == 400
+E        +  where 500 = <Response [500 ]>.status_code
+
+blackbox_tests/test_auth_ep_bva.py:190: AssertionError
+_______________ test_conversation_crud_and_cross_user_isolation ________________
+
+registered_user = (<conftest.RagHubClient object at 0x7f309889ab50>, {'email': 'bb_3e26075b03@example.com', 'username': 'bb_user_3e26075...c', 'username': 'bb_user_3e26075b03', 'email': 'bb_3e26075b03@example.com', 'createdat': '2026-12-20T13:11:31.424090'})
+make_client = <function make_client.<locals>._factory at 0x7f3098814ae0>
+
+    def test_conversation_crud_and_cross_user_isolation(registered_user, make_client):
+        """Non-LLM state transitions: Create -> List -> Get -> Isolation -> Delete -> 404."""
+        client_a, _, _ = registered_user
+    
+        # 1. Create conversation
+        r_create = client_a.post("/api/v1/conversations", json={"title": "Black-Box Session"})
+        assert r_create.status_code == 201
+        conv_id = r_create.json()["id"]
+    
+        # 2. Retrieve in list and single GET
+        r_list = client_a.get("/api/v1/conversations")
+        assert r_list.status_code == 200
+        assert any(c["id"] == conv_id for c in r_list.json()["conversations"])
+        assert client_a.get(f"/api/v1/conversations/{conv_id}").status_code == 200
+    
+        # 3. Cross-user isolation: User B cannot view, read messages of, or delete User A's conversation
+        client_b = make_client()
+        assert client_b.post("/api/v1/auth/register", json=unique_user_payload()).status_code == 201
+        try:
+            assert client_b.get(f"/api/v1/conversations/{conv_id}").status_code == 404
+>           assert client_b.get(f"/api/v1/conversations/{conv_id}/messages").status_code == 404
+E           AssertionError: assert 200 == 404
+E            +  where 200 = <Response [200 ]>.status_code
+E            +    where <Response [200 ]> = get('/api/v1/conversations/2833c1f9-3fe4-4480-acb5-be46567dab67/messages')
+E            +      where get = <conftest.RagHubClient object at 0x7f30988200d0>.get
+
+blackbox_tests/test_conversations_state_transitions.py:37: AssertionError
+_______________ test_upload_zero_files_missing_part_returns_400 ________________
+
+registered_user = (<conftest.RagHubClient object at 0x7f309878a150>, {'email': 'bb_670655502d@example.com', 'username': 'bb_user_6706555...4', 'username': 'bb_user_670655502d', 'email': 'bb_670655502d@example.com', 'createdat': '2026-12-20T13:11:31.766789'})
+
+    def test_upload_zero_files_missing_part_returns_400(registered_user):
+        """BVA: Uploading 0 files (missing `file` multipart part) must return 400 (not 500)."""
+        client, _, _ = registered_user
+        resp = client.post(
+            "/api/v1/documents",
+            files=[("other_field", ("ignored.txt", b"hello", "text/plain"))],
+        )
+>       assert resp.status_code == 400
+E       assert 500 == 400
+E        +  where 500 = <Response [500 ]>.status_code
+
+blackbox_tests/test_documents_ep_bva.py:31: AssertionError
+- Generated html report: file://<project-root>/deliverbals/evidence/blackbox/report.html -
+=========================== short test summary info ============================
+FAILED blackbox_tests/test_auth_ep_bva.py::test_forgot_password_invalid_partitions[payload3-400]
+FAILED blackbox_tests/test_auth_ep_bva.py::test_reset_password_missing_token_param_returns_400
+FAILED blackbox_tests/test_conversations_state_transitions.py::test_conversation_crud_and_cross_user_isolation
+FAILED blackbox_tests/test_documents_ep_bva.py::test_upload_zero_files_missing_part_returns_400
+================= 4 failed, 78 passed, 16 deselected in 12.23s =================

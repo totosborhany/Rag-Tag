@@ -270,6 +270,8 @@ docker compose down -v     # removes volumes as well
   - Security & Resilience: `jjwt 0.12.5`, `bucket4j-core` / `bucket4j-redis 8.10.1`, `resilience4j-spring-boot3 2.2.0`
   - Database & API Docs: PostgreSQL JDBC driver, SpringDoc OpenAPI `2.6.0`, Lombok
   - Testing & Coverage: JUnit 5, Mockito, AssertJ, Spring Security Test, Testcontainers `1.21.4` (`pgvector/pgvector:pg16`, `redis:7-alpine`), JaCoCo
+  - Static Analysis: Checkstyle `14.5.0`, PMD `7.30.0`, SpotBugs `4.10.5` (Gradle plugin `6.5.15`)
+  - System & Performance Testing: `pytest` + `httpx` (black-box suite), Python standard library load driver + `matplotlib` charts (`performance/`)
 
 ---
 
@@ -286,6 +288,9 @@ Requires **JDK 21** (and a running **Docker** daemon for Testcontainers reposito
 | `./gradlew integrationTest` | Runs `@SpringBootTest` end-to-end integration tests with PostgreSQL/PgVector & Redis (`@Tag("integration")`, 12 tests) |
 | `./gradlew defectTest` | Runs tests explicitly tagged `@Tag("known-defect")` (`ignoreFailures = true`) |
 | `./gradlew test jacocoTestReport` | Runs full suite and writes aggregated JaCoCo HTML/XML/CSV coverage reports to `build/reports/jacoco/test/` |
+| `pytest blackbox_tests -m "not rag"` | System-level black-box suite over HTTP/SSE against a running server (`RAG_HUB_BASE_URL`, default `http://127.0.0.1:8080`). Setup: [blackbox_tests/README.md](blackbox_tests/README.md) |
+| `./gradlew staticAnalysis` | Checkstyle, PMD and SpotBugs on `src/main`; reports in `build/reports/{checkstyle,pmd,spotbugs}/` (findings are reported, not enforced) |
+| `python3 performance/loadtest.py --server-pid <pid>` | Performance workloads W1–W4 against a running server; see [deliverbals/performance-testing.md](deliverbals/performance-testing.md#2-workload-script--configuration) for the full setup |
 
 ---
 
@@ -294,8 +299,8 @@ Requires **JDK 21** (and a running **Docker** daemon for Testcontainers reposito
 | Student Name | Student ID | Verified Contributions |
 |---|---|---|
 | **Ahmed Abdelrahman** | `320230152` | RAG Hub backend implementation, SUT documentation, **Modules 4, 5 & 6** test suites (Conversation & Message Management 4-layer suite; RAG Chat SSE, Semantic Cache & Quota `StepVerifier` suite; Bucket4j/Resilience4j Rate Limiting & `GlobalExceptionHandler` unit + integration suites), Testcontainers & Gradle/JaCoCo infrastructure, D1–D6 defect fixes & regression verification, `deliverbals/` organization |
-| **Mazen Hatem** | `320230207` | **Modules 1–3** unit test suite (234 tests across Auth, User Profile, Document Ingestion + real Tika parsing), EP/BVA & state-transition design, discovery of defects D1–D6 (`TESTING.md`), initial JaCoCo/Gradle unit task setup, `SecurityConfig` compile fix |
-| **Amr Mahmoud** | `320230204` | *(Pending commits / individual reflection — performance benchmarks & remaining artifacts tracked in `deliverbals/`)* |
+| **Mazen Hatem** | `320230207` | **Modules 1–3** unit test suite (234 tests across Auth, User Profile, Document Ingestion + real Tika parsing), EP/BVA & state-transition design, discovery of defects D1–D6 (`TESTING.md`), initial JaCoCo/Gradle unit task setup, `SecurityConfig` compile fix; unit gap closure for Modules 4–6 (`ConversationControllerTest` + branch tests, PR #3); performance testing (deliverable E) and Checkstyle/PMD/SpotBugs static analysis |
+| **Amr Mahmoud** | `320230204` | **System-level black-box suite** ([`blackbox_tests/`](blackbox_tests/): `pytest` + `httpx`, 98 EP/BVA and state-transition tests over HTTP/SSE, [specification](blackbox_tests/TEST_SPECIFICATION.md) with state diagrams), the CI `blackbox` job, and a Spring integration suite in progress ([PR #5](https://github.com/totosborhany/Rag-Tag/pull/5)) |
 
 ---
 
@@ -306,8 +311,8 @@ All verification and validation deliverables are organized in a flat structure u
 - **Planning, Architecture, Risks & Review:** [`deliverbals/planning-and-design.md`](deliverbals/planning-and-design.md)
 - **Test Design & Traceability:** [`deliverbals/test-design-and-traceability.md`](deliverbals/test-design-and-traceability.md)
 - **Automated Testing & Coverage:** [`deliverbals/testing-and-coverage.md`](deliverbals/testing-and-coverage.md)
-- **Performance Testing (Pending):** [`deliverbals/performance-testing.md`](deliverbals/performance-testing.md)
-- **Defects & Regression (D1–D6 + Open Findings):** [`deliverbals/defects-and-regression.md`](deliverbals/defects-and-regression.md)
+- **Performance Testing:** [`deliverbals/performance-testing.md`](deliverbals/performance-testing.md) (scripts in [`performance/`](performance/))
+- **Defects & Regression (D1–D6 fixed, D7–D17 open):** [`deliverbals/defects-and-regression.md`](deliverbals/defects-and-regression.md)
 - **CI, Completion & Release Recommendation:** [`deliverbals/ci-and-completion.md`](deliverbals/ci-and-completion.md)
 - **Individual Reflections:** [`reflection-ahmed-abdelrahman.md`](deliverbals/reflection-ahmed-abdelrahman.md), [`reflection-amr-mahmoud-PENDING.md`](deliverbals/reflection-amr-mahmoud-PENDING.md), [`reflection-mazen-hatem-PENDING.md`](deliverbals/reflection-mazen-hatem-PENDING.md)
 - **Supporting Raw Evidence:** [`deliverbals/evidence/`](deliverbals/evidence/)

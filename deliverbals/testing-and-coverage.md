@@ -13,14 +13,16 @@ All **26** test classes remain in `src/test/java/dev/totos/rag_hub/` (see also [
 | Repository (`./gradlew repositoryTest`) | `repository` | 1 | **15** | **15** | 0 | 0 |
 | WebMvc Slice (`./gradlew webMvcTest`) | `webmvc` | 1 | **19** | **19** | 0 | 0 |
 | Integration (`./gradlew integrationTest`) | `integration` | 3 | **12** | **12** | 0 | 0 |
+| **System / black-box** (`pytest blackbox_tests -m "not rag"`, server running) | `pytest` markers, minus `rag` | 8 files | **82** (+16 `rag` deselected) | **78** | **4** | 0 |
 | Defect Tracking (`./gradlew defectTest`) | `known-defect` | 0 | **0** *(all 6 fixed & promoted)* | 0 | 0 | 0 |
 
-**Arithmetic verification:** `362 + 15 + 19 + 12 = 408` tests. Full raw execution log: [evidence/regression-test-run.log](evidence/regression-test-run.log).
+**Arithmetic verification:** `362 + 15 + 19 + 12 = 408` tests. The JUnit suite is separate from the system-level `pytest` suite. Its 4 failures are real findings (D9, D16, D17) plus one test-oracle error; see [defects-and-regression.md §4](defects-and-regression.md#4-black-box-system-level-findings). Evidence: [log](evidence/blackbox/pytest-run.log), [HTML report](evidence/blackbox/report.html). Full raw execution log: [evidence/regression-test-run.log](evidence/regression-test-run.log).
 
 ### Test Classes by Level (26 Classes, 408 Tests)
 - **Unit (`@Tag("unit")`, 21 classes, 362 tests):** `AuthControllerTest` (20), `ConversationControllerTest` (24 — incl. SSE chat endpoint via `StepVerifier`), `DocumentControllerTest` (15), `UserControllerTest` (8), `AuthRequestValidationTest` (55), `ChatRequestValidationTest` (11), `UserRequestValidationTest` (21), `JwtAuthenticationFilterTest` (21), `IpRateLimitingFilterTest` (4), `GlobalExceptionHandlerTest` (9), `AuthServiceTest` (16), `ChatServiceTest` (15 — Reactor `StepVerifier` + embedded HTTP SSE server), `ConversationServiceTest` (24), `DocumentServiceTest` (25), `JwtServiceTest` (21), `TokenUsageLimitQuotaTest` (12 — Reactor `StepVerifier`), `UserServiceTest` (23), `CookieUtilsTest` (8), `ProcessSingleFileUtilTest` (16 — real Tika), `RedisUtilTest` (10), `SaveToCacheUtilTest` (4).
 - **Repository (`@Tag("repository")`, 1 class, 15 tests):** `ConversationAndChatMessageRepositoryTest` (`@DataJpaTest` + PostgreSQL 16).
 - **WebMvc Slice (`@Tag("webmvc")`, 1 class, 19 tests):** `ConversationControllerWebMvcTest` (`@WebMvcTest` + Spring Security).
+- **System / black-box (`pytest` + `httpx`, 8 files, 98 tests incl. 16 `rag`):** [`blackbox_tests/`](../blackbox_tests/) by Amr Mahmoud. It runs over HTTP/SSE against a running server, with EP/BVA (`test_*_ep_bva.py`, `test_rate_limit_bva.py`) and state-transition tests (`test_*_state_transitions.py`). Specification: [TEST_SPECIFICATION.md](../blackbox_tests/TEST_SPECIFICATION.md). It also runs in CI as the `blackbox` job.
 - **Integration (`@Tag("integration")`, 3 classes, 12 tests):** `ConversationManagementIntegrationTest` (7, PostgreSQL + PgVector + Redis), `RateLimitingAndErrorHandlingIntegrationTest` (4, real Redis Bucket4j + Resilience4j + PgVector `/cache` + `GlobalExceptionHandler`), `RagHubApplicationTests` (1).
 
 ---
