@@ -18,7 +18,8 @@ import java.io.IOException;
         properties = {
                 "spring.main.allow-bean-definition-overriding=true",
                 "spring.docker.compose.enabled=false",
-                "management.health.mail.enabled=false"
+                "management.health.mail.enabled=false",
+                "management.endpoints.web.exposure.include=health,info"
         }
 )
 @ActiveProfiles("test")
