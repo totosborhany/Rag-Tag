@@ -53,6 +53,12 @@ public class UserService {
 
         User currentUser = userRepository.findById(id).orElseThrow(()-> new ApiException("user not found",HttpStatus.BAD_REQUEST));
 
+        if (email != null && email.isBlank()) {
+            throw new ApiException("Email cannot be blank", HttpStatus.BAD_REQUEST);
+        }
+        if (username != null && username.isBlank()) {
+            throw new ApiException("Username cannot be blank", HttpStatus.BAD_REQUEST);
+        }
 
         boolean isEmailChanging = email != null && !email.equals(currentUser.getEmail());
         boolean isUsernameChanging = username != null && !username.equals(currentUser.getUsername());
@@ -87,6 +93,7 @@ public class UserService {
         String newPAsswordHash = passwordEncoder.encode(newPassword);
         user.setPasswordHash(newPAsswordHash);
         userRepository.save(user);
+        redisUtil.deleteFromRedis("refreshToken", userId, null);
 
     }
 }

@@ -4,6 +4,7 @@ package dev.totos.rag_hub.config;
 import dev.totos.rag_hub.security.DelegatingAuthenticationEntryPoint;
 import dev.totos.rag_hub.security.IpRateLimitingFilter;
 import dev.totos.rag_hub.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 import java.util.List;
 
@@ -35,8 +37,8 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
+        return http.csrf(AbstractHttpConfigurer::disable)
+
                 .cors(cors -> cors.configurationSource(request -> {
                     org.springframework.web.cors.CorsConfiguration opt = new org.springframework.web.cors.CorsConfiguration();
                     opt.setAllowedOrigins(List.of("http://localhost:3000"));
@@ -54,19 +56,28 @@ public class SecurityConfig { // Renamed to PascalCase (SecurityConfig)
                         .authenticationEntryPoint(authEntryPoint)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**", "/actuator/health", "/actuator/info","/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/api/v1/auth/logout").authenticated()
+                        .requestMatchers(
+                                "/api/v1/auth/register",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/forgot-password",
+                                "/api/v1/auth/reset-password",
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(ipRateLimitingFilter, JwtAuthenticationFilter.class.getClass().equals(JwtAuthenticationFilter.class) ? UsernamePasswordAuthenticationFilter.class : UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(ipRateLimitingFilter, JwtAuthenticationFilter.class)
 
 
                 .headers(headers -> headers
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
-                )
-                .securityContext(security -> security
-                        .requireExplicitSave(false)
                 )
                 .build();
     }

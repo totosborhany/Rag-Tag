@@ -36,7 +36,13 @@ public class ProcessSingleFileUtil {
         try {
             TikaDocumentReader tikaDocumentReader = new TikaDocumentReader(resource);
             List<org.springframework.ai.document.Document> rawDocuments = tikaDocumentReader.get();
-            TokenTextSplitter textSplitter = TokenTextSplitter.builder().withChunkSize(500).withMinChunkSizeChars(400).build();
+            TokenTextSplitter textSplitter = TokenTextSplitter.builder()
+                    .withChunkSize(500)
+                    .withMinChunkSizeChars(400)
+                    .withMinChunkLengthToEmbed(5)
+                    .withMaxNumChunks(10000)
+                    .withKeepSeparator(true)
+                    .build();
             List<org.springframework.ai.document.Document> chunkedDocuments = textSplitter.apply(rawDocuments);
             if(chunkedDocuments.size()==0){
                 throw new ApiException(file.getOriginalFilename() + " contains no extractable text", HttpStatus.UNPROCESSABLE_ENTITY);            }

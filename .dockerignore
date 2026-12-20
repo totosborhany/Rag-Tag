@@ -1,0 +1,38 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Gradle & build outputs
+.gradle
+build
+out
+bin
+
+# IDE & OS metadata
+.idea
+.vscode
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings
+.DS_Store
+
+# Docker & Compose files
+Dockerfile
+.dockerignore
+compose.yaml
+docker-compose*.yml
+docker-compose*.yaml
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Documentation & assets
+*.md
+architecture-diagram.png
+src/main/java/dev/totos/rag_hub/error
