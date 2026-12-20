@@ -49,3 +49,159 @@ jobs:
           path: |
             build/reports/tests/
             build/reports/jacoco/
+
+  blackbox:
+    name: Black-Box API Tests (pytest + httpx)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_db_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: blackbox_tests/requirements.txt
+
+      - name: Install Black-Box Test Dependencies
+        run: pip install -r blackbox_tests/requirements.txt
+
+      - name: Build Spring Boot Application JAR
+        run: |
+          chmod +x gradlew
+          ./gradlew bootJar -x test --no-daemon
+
+      - name: Write CI Application Configuration & Start Server
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat << 'EOF' > application.properties
+          server.port=8080
+          spring.application.name=rag-hub
+          spring.docker.compose.enabled=false
+          spring.threads.virtual.enabled=true
+
+          spring.datasource.url=jdbc:postgresql://localhost:5432/postgres?prepareThreshold=0
+          spring.datasource.username=postgres
+          spring.datasource.password=ci_db_password
+          spring.jpa.hibernate.ddl-auto=update
+          spring.jpa.show-sql=false
+
+          spring.data.redis.host=localhost
+          spring.data.redis.port=6379
+
+          spring.ai.openai.api-key=${GEMINI_API_KEY:ci-dummy-gemini-key}
+          spring.ai.openai.base-url=https://generativelanguage.googleapis.com/v1beta/openai
+          spring.ai.openai.chat.options.model=gemini-2.5-flash
+          spring.ai.openai.chat.enabled=true
+          spring.ai.openai.embedding.enabled=false
+          spring.ai.google.genai.api-key=${GEMINI_API_KEY:ci-dummy-gemini-key}
+          spring.ai.google.genai.embedding.text.model=text-embedding-001
+
+          spring.ai.vectorstore.pgvector.table-name=vector_store
+          spring.ai.vectorstore.pgvector.dimensions=768
+          spring.ai.vectorstore.pgvector.initialize-schema=true
+
+          spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://example.invalid/.well-known/jwks.json
+          jwt.access-secret=ci-access-secret-key-minimum-256-bits-long-1234567890
+          jwt.access-expiration=900000
+          jwt.refresh-secret=ci-refresh-secret-key-minimum-256-bits-long-1234567890
+          jwt.refresh-expiration=604800000
+
+          resilience4j.ratelimiter.instances.ragLlmLimiter.limitForPeriod=5
+          resilience4j.ratelimiter.instances.ragLlmLimiter.limitRefreshPeriod=60s
+          resilience4j.ratelimiter.instances.ragLlmLimiter.timeoutDuration=0s
+
+          spring.mail.host=localhost
+          spring.mail.port=2525
+          management.health.mail.enabled=false
+
+          spring.servlet.multipart.max-file-size=10MB
+          spring.servlet.multipart.max-request-size=10MB
+
+          management.endpoints.web.exposure.include=health,info
+          management.endpoint.health.show-details=always
+          springdoc.enable-spring-data-web-support=true
+          EOF
+
+          export GEMINI_API_KEY="${GEMINI_API_KEY:-ci-dummy-gemini-key}"
+          JAR_FILE=$(ls build/libs/*.jar | grep -v '\-plain\.jar$' | head -n 1)
+          echo "Starting $JAR_FILE"
+          nohup java -jar "$JAR_FILE" > server.log 2>&1 &
+          echo $! > server.pid
+
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:8080/actuator/info > /dev/null; then
+              echo "Server is ready!"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Server failed to start within 90s:"
+          cat server.log
+          exit 1
+
+      - name: Run Black-Box Test Suite
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RAG_HUB_BASE_URL: http://localhost:8080
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY detected: running full black-box suite (98 tests)"
+            pytest blackbox_tests
+          else
+            echo "GEMINI_API_KEY not set: running non-RAG black-box suite (82 tests)"
+            pytest blackbox_tests -m "not rag"
+          fi
+
+      - name: Stop Server
+        if: always()
+        run: |
+          if [ -f server.pid ]; then
+            kill "$(cat server.pid)" || true
+          fi
+
+      - name: Upload Black-Box Test Report & Server Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackbox-test-report
+          path: |
+            blackbox_tests/reports/report.html
+            server.log
