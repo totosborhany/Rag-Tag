@@ -322,5 +322,14 @@ class AuthControllerTest {
                             ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST));
             verifyNoInteractions(authService);
         }
+
+        @Test
+        @DisplayName("reset with null new password -> 400 (defensive check behind @Valid)")
+        void reset_nullPassword() {
+            assertThatThrownBy(() -> controller.resetPassword("tok", new ResetPasswordRecord(null, null)))
+                    .isInstanceOfSatisfying(ApiException.class,
+                            ex -> assertThat(ex.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST));
+            verifyNoInteractions(authService);
+        }
     }
 }
