@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-20T10:45:01+00:00",
+  "git_commit": "2f86125",
+  "os": "Linux 7.3.9-1-cachyos",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+  "logical_cores": 12,
+  "memory_mb": 15645,
+  "python": "3.14.10",
+  "server_java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "base_url": "http://127.0.0.1:8090",
+  "docker_images": "pgvector/pgvector:pg16, redis:7-alpine",
+  "levels_w1": "1,5,10,25,50",
+  "levels_w2": "1,5,10,25",
+  "duration_s": 30,
+  "warmup_s": 5,
+  "pagination_sizes": "100,1000,10000,100000",
+  "pagination_samples": 200,
+  "burst": 50,
+  "note": "Load generator, application and containers share one machine (see Threats to validity).",
+  "chat_messages_rows_after_seed": "111100",
+  "finished_utc": "2026-12-20T10:50:42+00:00"
+}

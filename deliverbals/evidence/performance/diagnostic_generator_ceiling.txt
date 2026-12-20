@@ -1,0 +1,25 @@
+# W1 plateau diagnostic - own execution, 2026-12-20 ~11:05-11:10 UTC, same host and server instance as the main run.
+# Host state at diagnostic time: on battery (power_supply online=0), average core clock ~1201 MHz,
+# so absolute throughput is lower than in the main run. Both rounds alternate the two setups back to back.
+# Command: performance/generator_check.py <vus> 15   (W1 api_mix only, 3 s warm-up, 15 s measured)
+
+# Load-generator CPU during a 50-VU W1 run (single Python process): 0.91 cores  -> one core, GIL-bound
+# Server CPU during the same run: 3.14 cores of 12
+
+round 1: ONE generator x 50 VUs
+RESULT n=16990 span=15.1 rps=1124.9 p50=42.98 errors=0
+round 1: TWO generators x 25 VUs
+RESULT n=14825 span=15.1 rps=983.2 p50=24.70 errors=0
+RESULT n=14825 span=15.1 rps=983.2 p50=24.67 errors=0
+  server cpu cores: 3.51
+round 2: ONE generator x 50 VUs
+RESULT n=16750 span=15.1 rps=1107.4 p50=43.51 errors=0
+round 2: TWO generators x 25 VUs
+RESULT n=14640 span=15.1 rps=971.9 p50=25.00 errors=0
+RESULT n=14680 span=15.1 rps=974.4 p50=24.90 errors=0
+  server cpu cores: 3.53
+
+# Summary (same conditions): 1 process x 50 VUs ~1,116 req/s, p50 ~43 ms
+#                            2 processes x 25 VUs ~1,957 req/s total (+75%), p50 ~25 ms
+# Conclusion: the W1 plateau between 25 and 50 VUs in the main run is the single-process
+# load generator's ceiling, not a server capacity limit.
