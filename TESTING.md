@@ -15,14 +15,17 @@ Requires **JDK 21**. Gradle finds it in `~/.jdks`, or you can set `JAVA_HOME`.
 
 | Command | What it does |
 |---|---|
-| `./gradlew unitTest` | Runs all 234 passing unit tests (tag `unit`) and then writes the coverage report |
-| `./gradlew defectTest` | Runs the defect-revealing tests (tag `known-defect`). These are **expected to fail** until the SUT is fixed |
+| `./gradlew unitTest` | Runs all 362 unit tests for Modules 1–6 (tag `unit`), then writes the coverage report |
+| `./gradlew webMvcTest` / `repositoryTest` / `integrationTest` | Runs the slice, `@DataJpaTest` and `@SpringBootTest` levels. Repository and integration tests need Docker (Testcontainers) |
+| `./gradlew test` | Runs all 408 tests at every level (excludes tag `known-defect`) |
+| `./gradlew defectTest` | Runs tests tagged `known-defect`. D1–D6 are fixed and their tests were promoted into the normal suite, so this currently runs 0 tests |
 | `./gradlew jacocoTestReport` | Coverage report → `build/reports/jacoco/test/html/index.html` |
 
-Test reports: `build/reports/tests/unitTest/index.html` and `build/reports/tests/defectTest/index.html`.
+Test reports: `build/reports/tests/<task>/index.html`.
 
-> `./gradlew test` still runs everything, including the original `RagHubApplicationTests` smoke test.
-> That test needs PostgreSQL, Redis and `application.properties`, and the `known-defect` tests will fail there.
+> This file documents Modules 1–3 in detail. For Modules 4–6, the full traceability matrix and the current results,
+> see [deliverbals/testing-and-coverage.md](deliverbals/testing-and-coverage.md) and
+> [deliverbals/test-design-and-traceability.md](deliverbals/test-design-and-traceability.md).
 
 ## Traceability
 
@@ -42,9 +45,9 @@ Test reports: `build/reports/tests/unitTest/index.html` and `build/reports/tests
 | 3 | `utils/ProcessSingleFileUtilTest` | `ProcessSingleFileUtil` | 11 | **Real Tika reader** on .txt / .docx / .pdf, metadata tagging, 422, temp-file cleanup |
 | 3 | `controllers/DocumentControllerTest` | `DocumentController` | 10, 12, 13, 14 | **BVA** file count 0/1/5/6, post-upload cache invalidation, pagination |
 
-Coverage of the unit suite: **100% line coverage** on every class listed above, and 88–100% branch coverage.
+Coverage of the unit suite: **100% line and branch coverage** on every class listed above.
 
-## Defects found (`./gradlew defectTest`)
+## Defects found (all fixed: see [deliverbals/defects-and-regression.md](deliverbals/defects-and-regression.md))
 
 | ID | Req. | Test | Defect |
 |---|---|---|---|

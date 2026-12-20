@@ -77,5 +77,5 @@
 ## 3. Regression Suite Summary
 
 After promoting D1–D6 out of `@Tag("known-defect")` and completing Modules 5–6, the complete verification suite passed with zero failures:
-- `./gradlew clean test jacocoTestReport --no-daemon` → **376 passed, 0 failed, 0 skipped** ([evidence/regression-test-run.log](evidence/regression-test-run.log))
-- Breakdown by tag: `unit` (`330/330`), `repository` (`15/15`), `webmvc` (`19/19`), `integration` (`12/12`), `known-defect` (`0/0` open).
+- `./gradlew clean test jacocoTestReport --no-daemon` → **408 passed, 0 failed, 0 skipped** ([evidence/regression-test-run.log](evidence/regression-test-run.log))
+- Breakdown by tag: `unit` (`362/362`), `repository` (`15/15`), `webmvc` (`19/19`), `integration` (`12/12`), `known-defect` (`0/0` open).

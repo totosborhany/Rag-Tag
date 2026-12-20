@@ -279,8 +279,8 @@ Requires **JDK 21** (and a running **Docker** daemon for Testcontainers reposito
 
 | Command | Scope |
 |---|---|
-| `./gradlew test` | Runs the complete non-defect suite across all test levels (376 tests across 25 classes, excludes `known-defect`) |
-| `./gradlew unitTest` | Runs isolated JUnit 5 + Mockito + `StepVerifier` unit tests (`@Tag("unit")`, 330 tests) and generates JaCoCo report |
+| `./gradlew test` | Runs the complete non-defect suite across all test levels (408 tests across 26 classes, excludes `known-defect`) |
+| `./gradlew unitTest` | Runs isolated JUnit 5 + Mockito + `StepVerifier` unit tests (`@Tag("unit")`, 362 tests) and generates JaCoCo report |
 | `./gradlew repositoryTest` | Runs `@DataJpaTest` repository tests against PostgreSQL Testcontainer (`@Tag("repository")`, 15 tests) |
 | `./gradlew webMvcTest` | Runs `@WebMvcTest` controller + Spring Security slice tests (`@Tag("webmvc")`, 19 tests) |
 | `./gradlew integrationTest` | Runs `@SpringBootTest` end-to-end integration tests with PostgreSQL/PgVector & Redis (`@Tag("integration")`, 12 tests) |

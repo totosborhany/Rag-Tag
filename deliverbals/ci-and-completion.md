@@ -13,9 +13,9 @@
 ## 2. Completion Report
 
 ### Completed & Verified
-- **All 6 SUT Modules Covered — 376 / 376 automated tests passing** (`330` unit, `15` repository, `19` WebMvc slice, `12` integration across 25 test classes; `0` failed, `0` skipped).
+- **All 6 SUT Modules Covered — 408 / 408 automated tests passing** (`362` unit, `15` repository, `19` WebMvc slice, `12` integration across 26 test classes; `0` failed, `0` skipped).
 - **Full Defect Lifecycle (D1–D6):** All 6 validated `@Tag("known-defect")` issues reproduced pre-fix, root-caused, minimally fixed, confirmed 10/10 passing, promoted to regression, and verified with zero side effects.
-- **Coverage Verified:** JaCoCo overall coverage increased from `72.96%` to **`93.66%` lines** (`94.03%` instructions, `90.72%` branches, `90.64%` methods), with **98.2%–100% line coverage** across all 6 in-scope SUT modules.
+- **Coverage Verified:** JaCoCo overall coverage increased from `72.96%` to **`94.43%` lines** (`95.34%` instructions, `94.33%` branches, `92.88%` methods), with **98.2%–100% line coverage** across all 6 in-scope SUT modules.
 - **Test Infrastructure Standardized:** Consistent JUnit 5 `@Tag` taxonomy, separated Gradle tasks, shared PostgreSQL (`pgvector/pgvector:pg16`) + Redis (`redis:7-alpine`) Testcontainers, deterministic Tika test config, and aggregated JaCoCo execution data.
 
 ### Remaining Pending Items
@@ -31,7 +31,7 @@
 
 ### Verdict: **CONDITIONAL NO-GO (Near-Ready — Resolve 3 Remaining Blockers Before Production)**
 
-- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **376/376 passing automated tests** at **`93.66%` line coverage** (`90.72%` branch coverage); all 6 `known-defect` bugs (D1–D6) are fixed, confirmed, and regression-locked; PostgreSQL, PgVector, Redis, Bucket4j (`10/min`), and Resilience4j (`5/60s`) are verified end-to-end against real containers.
+- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **408/408 passing automated tests** at **`94.43%` line coverage** (`94.33%` branch coverage); all 6 `known-defect` bugs (D1–D6) are fixed, confirmed, and regression-locked; PostgreSQL, PgVector, Redis, Bucket4j (`10/min`), and Resilience4j (`5/60s`) are verified end-to-end against real containers.
 - **Remaining Blockers:**
   1. Open high-severity defect **D7** (`Conversation#getUserId` infinite recursion) and medium defects **D8–D10**.
   2. No load / latency performance test execution yet ([performance-testing.md](performance-testing.md)).
@@ -42,7 +42,7 @@
 
 ## 4. Project Retrospective
 
-- **What Went Well:** Combining black-box techniques (EP/BVA/state-transition), Reactor `StepVerifier` + embedded HTTP SSE server, real Apache Tika parsing, `@DataJpaTest`, `@WebMvcTest`, and real Testcontainers (`pgvector` + Redis) achieved `93.66%` line coverage and exposed genuine production defects that simple mocks would miss.
+- **What Went Well:** Combining black-box techniques (EP/BVA/state-transition), Reactor `StepVerifier` + embedded HTTP SSE server, real Apache Tika parsing, `@DataJpaTest`, `@WebMvcTest`, and real Testcontainers (`pgvector` + Redis) achieved `94.43%` line coverage and exposed genuine production defects that simple mocks would miss.
 - **Challenges Solved:**
   - Upgraded `testcontainers.version = "1.21.4"` to resolve Docker Engine 29+ rejecting Docker API `v1.32`.
   - Added test-only `src/test/resources/tika-config.xml` to eliminate host-dependent `TesseractOCRParser` failures (`ENV-1`).
