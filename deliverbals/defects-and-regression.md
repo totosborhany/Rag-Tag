@@ -3,7 +3,7 @@
 **Supporting Raw Logs:**
 - Pre-fix failing reproduction: [evidence/defect-reproduction-initial.txt](evidence/defect-reproduction-initial.txt)
 - Post-fix confirmation (10/10 passed): [evidence/defect-fix-confirmation.txt](evidence/defect-fix-confirmation.txt)
-- Full regression suite (376/376 passed): [evidence/regression-test-run.log](evidence/regression-test-run.log)
+- Full regression suite (408/408 passed): [evidence/regression-test-run.log](evidence/regression-test-run.log)
 
 ---
 

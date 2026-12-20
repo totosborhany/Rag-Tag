@@ -6,7 +6,16 @@
 
 - **Pipeline File:** [../.github/workflows/ci.yml](../.github/workflows/ci.yml)
 - **Workflow Behavior:** Triggered on pushes and PRs to `main` on `ubuntu-latest` (JDK 21 Temurin + Docker for Testcontainers). Sequentially executes `./gradlew unitTest`, `webMvcTest`, `repositoryTest`, `integrationTest`, and `test jacocoTestReport`, then uploads `build/reports/tests/` and `build/reports/jacoco/` as workflow artifacts.
-- **Execution Evidence — STATUS: PENDING:** Changes have not yet been committed or pushed to GitHub, so no remote GitHub Actions execution log exists yet. Once pushed, add the verified run URL, run ID, and pass summary here.
+- **Execution Evidence — STATUS: VERIFIED (GitHub Actions, `ubuntu-latest`):**
+
+| Run | Trigger | Commit | Result | Notes |
+|---|---|---|---|---|
+| [`50604272123`](https://github.com/totosborhany/Rag-Tag/actions/runs/50604272123) | push → `main` | `2eaca67` | ❌ failure | Integration step: Spring context failed to load because the gitignored `application.properties` was missing on the runner |
+| [`50605135620`](https://github.com/totosborhany/Rag-Tag/actions/runs/50605135620) | push → `main` | `7d64984` | ✅ success | Fix: self-contained `application-test.properties` |
+| [`50606340868`](https://github.com/totosborhany/Rag-Tag/actions/runs/50606340868) | pull_request (PR #3) | `e72e03d` | ✅ success (2m 37s) | All 5 steps green: unit, WebMvc, repository, integration, full suite + JaCoCo |
+| [`50606672084`](https://github.com/totosborhany/Rag-Tag/actions/runs/50606672084) | push → `main` (merge of PR #3) | `badbf09` | ✅ success | **Current `main`: 408 / 408 tests passing** |
+
+  The first failure is kept as evidence: CI caught a configuration dependency that only showed up on a clean machine.
 
 ---
 
@@ -15,13 +24,13 @@
 ### Completed & Verified
 - **All 6 SUT Modules Covered — 408 / 408 automated tests passing** (`362` unit, `15` repository, `19` WebMvc slice, `12` integration across 26 test classes; `0` failed, `0` skipped).
 - **Full Defect Lifecycle (D1–D6):** All 6 validated `@Tag("known-defect")` issues reproduced pre-fix, root-caused, minimally fixed, confirmed 10/10 passing, promoted to regression, and verified with zero side effects.
-- **Coverage Verified:** JaCoCo overall coverage increased from `72.96%` to **`94.43%` lines** (`95.34%` instructions, `94.33%` branches, `92.88%` methods), with **98.2%–100% line coverage** across all 6 in-scope SUT modules.
+- **Coverage Verified:** JaCoCo overall coverage increased from `72.96%` to **`94.43%` lines** (`95.34%` instructions, `94.33%` branches, `92.88%` methods), with **100% line coverage** on every key class of all 6 in-scope SUT modules (Table 2).
 - **Test Infrastructure Standardized:** Consistent JUnit 5 `@Tag` taxonomy, separated Gradle tasks, shared PostgreSQL (`pgvector/pgvector:pg16`) + Redis (`redis:7-alpine`) Testcontainers, deterministic Tika test config, and aggregated JaCoCo execution data.
 
 ### Remaining Pending Items
 1. **Open Code-Review Defects (D7–D13):** Logged in [defects-and-regression.md](defects-and-regression.md) (notably D7 high-severity `Conversation#getUserId` infinite recursion).
 2. **Performance Benchmarks:** Workload scripts, raw metrics, charts, and interpretation ([performance-testing.md](performance-testing.md)).
-3. **Remote CI Execution Evidence & Static Analysis Plugins:** GitHub Actions run after push; Checkstyle/SpotBugs/PMD configuration.
+3. **Static Analysis Plugins:** Checkstyle/SpotBugs/PMD configuration. *(Remote CI execution is done: see Section 1.)*
 4. **Modules 1–3 `@WebMvcTest` / Integration & `EmailService` Unit Tests:** Currently Modules 1–3 have unit + real-Tika coverage only.
 5. **Teammate Reflections:** Completion by Amr Mahmoud and Mazen Hatem.
 
@@ -29,14 +38,13 @@
 
 ## 3. Release Recommendation
 
-### Verdict: **CONDITIONAL NO-GO (Near-Ready — Resolve 3 Remaining Blockers Before Production)**
+### Verdict: **CONDITIONAL NO-GO (Near-Ready — Resolve 2 Remaining Blockers Before Production)**
 
-- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **408/408 passing automated tests** at **`94.43%` line coverage** (`94.33%` branch coverage); all 6 `known-defect` bugs (D1–D6) are fixed, confirmed, and regression-locked; PostgreSQL, PgVector, Redis, Bucket4j (`10/min`), and Resilience4j (`5/60s`) are verified end-to-end against real containers.
+- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **408/408 passing automated tests** at **`94.43%` line coverage** (`94.33%` branch coverage); all 6 `known-defect` bugs (D1–D6) are fixed, confirmed, and regression-locked; PostgreSQL, PgVector, Redis, Bucket4j (`10/min`), and Resilience4j (`5/60s`) are verified end-to-end against real containers; the CI pipeline is green on `main`.
 - **Remaining Blockers:**
   1. Open high-severity defect **D7** (`Conversation#getUserId` infinite recursion) and medium defects **D8–D10**.
   2. No load / latency performance test execution yet ([performance-testing.md](performance-testing.md)).
-  3. Remote CI pipeline ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) has not yet run on GitHub Actions.
-- **Conditions for GO:** Fix D7 (and triage D8–D10), execute performance benchmarks, and verify a green CI run on `main`.
+- **Conditions for GO:** Fix D7 (and triage D8–D10), execute performance benchmarks, and keep CI green on `main` after those fixes.
 
 ---
 

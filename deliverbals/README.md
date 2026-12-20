@@ -18,12 +18,12 @@ Source code (`src/main/`) and test code (`src/test/`) remain in their standard G
 | **D** | Automated Tests & Evidence (test levels, execution results, TDD/ATDD/BDD, initial & final coverage) | [testing-and-coverage.md](testing-and-coverage.md), [evidence/regression-test-run.log](evidence/regression-test-run.log), [evidence/jacoco-initial.csv](evidence/jacoco-initial.csv), [evidence/jacoco-final.csv](evidence/jacoco-final.csv) | **COMPLETE** (**408/408 passing**, **94.43% lines**; Cucumber runner **PENDING**) |
 | **E** | Performance Evidence (workload scripts, raw measurements, charts, interpretation) | [performance-testing.md](performance-testing.md) | **PENDING** |
 | **F** | Defect & Regression Evidence (register, reproduction, RCA, fixes, confirmation, regression) | [defects-and-regression.md](defects-and-regression.md), [evidence/defect-reproduction-initial.txt](evidence/defect-reproduction-initial.txt), [evidence/defect-fix-confirmation.txt](evidence/defect-fix-confirmation.txt), [evidence/regression-test-run.log](evidence/regression-test-run.log) | **COMPLETE** (D1–D6 closed; D7–D13 open) |
-| **G** | CI & Completion (CI config, execution evidence, completion report, release recommendation, retrospective) | [ci-and-completion.md](ci-and-completion.md), [../.github/workflows/ci.yml](../.github/workflows/ci.yml) | **PARTIAL** (remote CI run **PENDING** push) |
+| **G** | CI & Completion (CI config, execution evidence, completion report, release recommendation, retrospective) | [ci-and-completion.md](ci-and-completion.md), [../.github/workflows/ci.yml](../.github/workflows/ci.yml) | **COMPLETE** (CI green on `main`: [run 50606672084](https://github.com/totosborhany/Rag-Tag/actions/runs/50606672084)) |
 | **H** | Individual Reflections (one per team member) | [reflection-ahmed-abdelrahman.md](reflection-ahmed-abdelrahman.md), [reflection-amr-mahmoud-PENDING.md](reflection-amr-mahmoud-PENDING.md), [reflection-mazen-hatem-PENDING.md](reflection-mazen-hatem-PENDING.md) | **PARTIAL** (Ahmed complete; Amr & Mazen **PENDING**) |
 
 ## Supporting Raw Evidence (`deliverbals/evidence/`)
 1. [evidence/defect-reproduction-initial.txt](evidence/defect-reproduction-initial.txt) — Pre-fix failing `./gradlew defectTest` output (D1–D6).
 2. [evidence/defect-fix-confirmation.txt](evidence/defect-fix-confirmation.txt) — Post-fix passing `./gradlew defectTest` confirmation (10/10 passed).
-3. [evidence/regression-test-run.log](evidence/regression-test-run.log) — Post-fix full `./gradlew clean test jacocoTestReport` log (**376/376 passed**).
+3. [evidence/regression-test-run.log](evidence/regression-test-run.log) — Post-fix full `./gradlew clean test jacocoTestReport` log (**408/408 passed**).
 4. [evidence/jacoco-initial.csv](evidence/jacoco-initial.csv) — Pre-fix baseline JaCoCo coverage CSV (`72.96%` lines).
-5. [evidence/jacoco-final.csv](evidence/jacoco-final.csv) — Post-fix final JaCoCo coverage CSV (**`93.66%` lines**).
+5. [evidence/jacoco-final.csv](evidence/jacoco-final.csv) — Post-fix final JaCoCo coverage CSV (**`94.43%` lines**, `94.33%` branches).
