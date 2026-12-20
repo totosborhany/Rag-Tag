@@ -159,6 +159,9 @@ tasks.register('defectTest', Test) {
 }
 
 jacocoTestReport {
+	// Reads every *.exec, so it must run after any test task in the same invocation
+	// (otherwise Gradle 9 rejects e.g. `./gradlew unitTest webMvcTest` as an undeclared dependency).
+	mustRunAfter tasks.withType(Test)
 	executionData.setFrom(fileTree(layout.buildDirectory.dir('jacoco')).include('*.exec'))
 	reports {
 		xml.required = true

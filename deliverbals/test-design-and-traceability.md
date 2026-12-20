@@ -11,7 +11,7 @@
 | **Upload file count** (Req 10) | `null`, `0`, **`1`**, `2`, `4`, **`5`**, `6`, `10` | `1..5` -> `201`; `null`, `0`, `>=6` -> `400` | `DocumentControllerTest` | **Passed** |
 | **Upload file type & size** (Req 10, 11) | Valid `.pdf`/`.txt`/`.docx` (case-insensitive) vs mismatched ext/MIME (`.exe`, `.png`, `.doc`, `.zip`, `octet-stream`, no ext), `0`-byte file (D3), blank txt/pdf (`422`), `>10 MB` (`413`) | Only non-empty supported ext+MIME with extractable text accepted | `DocumentServiceTest`, `ProcessSingleFileUtilTest` | **Passed** |
 | **Cursor pagination `limit`** (Req 17) | `-10`, `-1`, `0`, **`1`**, `5` (default), **`100`**, `101`, `500` | `1..100` -> `200` (fetches `limit+1` for `hasNext`); `<1` or `>100` -> `400` | `ConversationServiceTest`, `ConversationControllerWebMvcTest`, `ConversationManagementIntegrationTest` | **Passed** |
-| **Chat prompt / Cache / Quota / Rate limits** (Req 19, 20, 23, 24) | Prompt `0, 1, 500, 501`; similarity `0.929 vs 0.93`; quota `999,999 vs 1,000,000`; IP `10 vs 11`; LLM `5 vs 6` | Boundary accept/reject (`400`/`429`) | *Not yet implemented* | **PENDING** |
+| **Chat prompt / Cache / Quota / Rate limits** (Req 19, 20, 23, 24) | Prompt `0, 1, 500, 501`; similarity `0.929 vs 0.93`; quota `999,999 vs 1,000,000`; IP `10 vs 11`; LLM `5 vs 6` | Boundary accept/reject (`400`/`429`) | `ChatRequestValidationTest`, `ConversationControllerWebMvcTest`, `ChatServiceTest`, `TokenUsageLimitQuotaTest`, `RateLimitingAndErrorHandlingIntegrationTest` | **Passed** |
 
 ---
 
@@ -95,7 +95,7 @@ All **323** executed tests passed in [evidence/regression-test-run.log](evidence
 | **TC-15** | 15–18 | Real SQL (`@DataJpaTest`) | `ConversationAndChatMessageRepositoryTest` (15) | CRUD, User A/B isolation, cascades, 5 `NOT NULL` tests, 7-msg DESC cursor traversal | Zero duplicates/gaps; strict PostgreSQL constraints | 15/15 passed | **PASSED** |
 | **TC-16** | 15–18, 25 | `@WebMvcTest` | `ConversationControllerWebMvcTest` (19) | 401 unauth (6 routes), 400 validation, limits 0/1/5/100/101, 403/404 | Exact HTTP codes, JSON schemas, cookie auth | 19/19 passed | **PASSED** |
 | **TC-17** | 15–18, 25 | `@SpringBootTest` E2E | `ConversationManagementIntegrationTest` (7) + `RagHubApplicationTests` (1) | User A/B isolation, 7-msg pagination, DELETE conv/USER/ASSISTANT + rollback across PostgreSQL, PgVector & Redis | All 3 real stores verified; rollback leaves stores intact | 8/8 passed | **PASSED** |
-| **TC-18** | 19–24 | Reactive / Limits | *Not implemented* | SSE RAG chat, semantic cache, quota, Bucket4j/Resilience4j `429` | Verify Modules 5–6 | Not executed | **PENDING** |
+| **TC-18** | 19–24 | Reactive / Limits / BVA | `ChatServiceTest`, `TokenUsageLimitQuotaTest`, `SaveToCacheUtilTest`, `ChatRequestValidationTest`, `IpRateLimitingFilterTest`, `GlobalExceptionHandlerTest`, `GeminiEmbeddingModelTest`, `ConversationControllerWebMvcTest$ChatAndCacheEndpoints` (11), `RateLimitingAndErrorHandlingIntegrationTest` (4) | SSE `sources`→`delta`, cache hit/miss, quota `999,999/1,000,000`, prompt `0/1/500/501`, IP `10/11`, LLM `5/6`, `DELETE /cache` | Boundary accept/reject, `429`, ordered SSE | All passed; async completion dispatch fails (D14, `known-defect`) | **PASSED** (D14 open) |
 
 ---
 
@@ -107,10 +107,10 @@ All **323** executed tests passed in [evidence/regression-test-run.log](evidence
 | **Req 2** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | — | Covered (Unit) |
 | **Req 3** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | D2 (Closed) | Covered (Unit) |
 | **Req 4** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | D1 (Closed) | Covered (Unit) |
-| **Req 5** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `RedisUtilTest` | — | PENDING | PENDING | — | Partial (`EmailService` pending) |
+| **Req 5** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `RedisUtilTest`, `EmailServiceTest` | — | PENDING | PENDING | — | Covered (Unit) |
 | **Req 6–8** | `UserControllerTest`, `UserServiceTest`, `UserRequestValidationTest` | — | PENDING | PENDING | — | Covered (Unit) |
 | **Req 9** | `UserControllerTest`, `UserServiceTest`, `CookieUtilsTest` | `ConversationAndChatMessageRepositoryTest` (User cascade) | PENDING | PENDING | D1 (Closed) | Covered (Unit + Repo) |
 | **Req 10–14** | `DocumentControllerTest`, `DocumentServiceTest`, `ProcessSingleFileUtilTest` (Real Tika) | — | PENDING | PENDING | D3, D4, D5 (Closed); ENV-1 | Covered (Unit + Real Tika) |
 | **Req 15–18** | `ConversationServiceTest` | `ConversationAndChatMessageRepositoryTest` | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest` | D7–D13 (Open) | **Covered (All 4 Layers)** |
-| **Req 19–24** | PENDING | — | PENDING | PENDING | — | **PENDING** |
+| **Req 19–24** | `ChatServiceTest`, `ChatRequestValidationTest`, `TokenUsageLimitQuotaTest`, `SaveToCacheUtilTest`, `IpRateLimitingFilterTest`, `GeminiEmbeddingModelTest` | — | `ConversationControllerWebMvcTest$ChatAndCacheEndpoints` | `RateLimitingAndErrorHandlingIntegrationTest` | D14 (Open) | **Covered (Unit + WebMvc + Integration)** |
 | **Req 25** | `JwtAuthenticationFilterTest` | — | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest`, `RagHubApplicationTests` | D13 (Open) | Partial (Filter + M4) |

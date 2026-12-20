@@ -2,6 +2,23 @@
 
 ---
 
+## 0. Current Status (2026-12-20, after Modules 5–6)
+
+| Gradle Command | Executed | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| `./gradlew clean test jacocoTestReport --no-daemon` | **397** | **397** | 0 | 0 |
+| `unit` / `repository` / `webmvc` / `integration` | 340 / 15 / 30 / 12 | all | 0 | 0 |
+| `./gradlew defectTest` | 1 | 0 | 1 (**D14**, expected) | 0 |
+
+- **New since the 323-test baseline:** `ChatServiceTest`, `TokenUsageLimitQuotaTest`, `SaveToCacheUtilTest`, `ChatRequestValidationTest`, `IpRateLimitingFilterTest`, `GlobalExceptionHandlerTest`, `RateLimitingAndErrorHandlingIntegrationTest`, plus `EmailServiceTest` (3, Req 5), `GeminiEmbeddingModelTest` (7, Req 11/20, `MockRestServiceServer`) and the `ChatAndCacheEndpoints` WebMvc group (11, Req 19/22/24/25: SSE `sources`→`delta` order, prompt BVA `0/1/500/501`, `401`, `429` fallback event, stream error, `DELETE /cache`).
+- **Coverage (JaCoCo, all `*.exec`):** instructions **97.81%** (4,601/4,704), branches **94.33%** (183/194), lines **97.21%** (1,012/1,041), methods **92.88%** (248/267). `EmailService`, `GeminiEmbeddingModel` and `ConversationController` are now at 100% line coverage. Raw CSV: [evidence/jacoco-modules5-6.csv](evidence/jacoco-modules5-6.csv); log: [evidence/regression-test-run-modules5-6.log](evidence/regression-test-run-modules5-6.log).
+- **Test-profile fix (ENV-2):** `application-test.properties` now defines `spring.ai.openai.base-url`, chat model, Resilience4j `ragLlmLimiter`, mail and multipart keys. Before this, every `@SpringBootTest` failed on a clean checkout because it silently relied on the gitignored `src/main/resources/application.properties`.
+- **Build fix:** `jacocoTestReport` now declares `mustRunAfter tasks.withType(Test)`, so combined runs such as `./gradlew unitTest webMvcTest` no longer fail Gradle 9 task validation.
+
+*Sections 1–4 below record the original 323-test baseline (Modules 1–4) and are kept for the initial-vs-final comparison.*
+
+---
+
 ## 1. Automated Test Levels, Commands & Actual Execution Results
 
 All 18 test classes remain in `src/test/java/dev/totos/rag_hub/` (see also [../TESTING.md](../TESTING.md) for Modules 1–3 details). Every command below was executed post-fix against JDK 21 and Docker Testcontainers (`pgvector/pgvector:pg16`, `redis:7-alpine`):

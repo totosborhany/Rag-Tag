@@ -1,0 +1,15 @@
+# ./gradlew defectTest --no-daemon --rerun-tasks  (2026-12-20, D14 reproduction)
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > RAG Chat SSE & Semantic Cache Endpoints (Req 19, 22, 24, 25) > D14: async completion dispatch of the SSE stream must stay authorized (SecurityConfig does not permit DispatcherType.ASYNC) FAILED
+    jakarta.servlet.ServletException: Unable to handle the Spring Security Exception because the response is already committed.
+        at app//org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:144)
+        at app//org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+        at app//org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+        at app//org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:91)
+        at app//org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85)
+        at app//org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+        at app//org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+        at app//org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+        at app//org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179)
+        at app//org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:374)
+        at app//org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+BUILD SUCCESSFUL in 21s

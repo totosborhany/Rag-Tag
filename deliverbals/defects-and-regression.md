@@ -24,6 +24,8 @@
 | **D11** | 17 | Low | `ChatMessageRepository#findMessages` | **Open** | Unused query method takes `LocalDateTime` for an `Instant` column |
 | **D12** | 18 | Low | `ConversationService#deleteMessage` | **Open** | Unused `idsToDelete` list; swallows PgVector exceptions via `System.out.println(e)` |
 | **D13** | 17, 25 | Low | `GlobalExceptionHandler#handleMethodArgumentTypeMismatchException` | **Open** | Malformed query parameters return `404` instead of `400` |
+| **D14** | 19, 25 | Medium | `SecurityConfig#securityFilterChain`, `JwtAuthenticationFilter` | **Open (Reproduced)** | SSE chat stream's async completion dispatch (`DispatcherType.ASYNC`) is rejected by Spring Security (`401` / *"response is already committed"*) because `ASYNC` is not permitted and the JWT `SecurityContext` is never saved for re-dispatch |
+| **ENV-2** | All | Medium | `src/test/resources/application-test.properties` | **Fixed (Test Config)** | All 12 Spring-context tests failed on a clean checkout (`Could not resolve placeholder 'spring.ai.openai.base-url'`): they silently depended on the gitignored `src/main/resources/application.properties`. The test profile now defines every required key |
 | **ENV-1** | 11 | Medium | Host Tika / `TesseractOCRParser` | **Mitigated (Test Config)** | Blank PDF failed with `TikaException` when host had `tesseract` without `eng` tessdata; excluded `TesseractOCRParser` in `src/test/resources/tika-config.xml` |
 
 ---
@@ -72,6 +74,13 @@
 - **Production Change:** Updated `@Pattern` lookahead to `(?=.*[^a-zA-Z0-9\\s])` consistently across [RegisterRequest.java](../src/main/java/dev/totos/rag_hub/records/RegisterRequest.java), [ResetPasswordRecord.java](../src/main/java/dev/totos/rag_hub/records/ResetPasswordRecord.java), and [UserPasswordRecord.java](../src/main/java/dev/totos/rag_hub/records/UserPasswordRecord.java).
 - **Confirmation & Regression:** All 5 parameterized cases passed in [defect-fix-confirmation.txt](evidence/defect-fix-confirmation.txt); promoted out of `known-defect`; `AuthRequestValidationTest` (55), `UserRequestValidationTest` (21), and full suite (`323/323`) passed.
 
+### D14 — SSE Chat Stream Completion Dispatch Rejected by Spring Security (Req 19, 25) — OPEN
+- **Failing Test:** `ConversationControllerWebMvcTest$ChatAndCacheEndpoints#sendChatMessage_asyncCompletionDispatch_mustBeAuthorized` (`@Tag("known-defect")`)
+- **Expected vs Actual:** Expected the async re-dispatch after the `Flux<ServerSentEvent>` completes to finish with `200`. Actual: `ServletException: Unable to handle the Spring Security Exception because the response is already committed` (and `401` when the response is not yet committed). Raw output: [evidence/defect-reproduction-D14.txt](evidence/defect-reproduction-D14.txt).
+- **Why earlier suites missed it:** `RateLimitingAndErrorHandlingIntegrationTest` calls `ChatService` directly via `StepVerifier`; no test drove `POST /api/v1/conversations/{id}/messages` through the real security filter chain until the new WebMvc tests.
+- **Root Cause:** `SecurityConfig` only permits `DispatcherType.ERROR`. `JwtAuthenticationFilter` extends `OncePerRequestFilter` (skips async dispatches by default) and sets `SecurityContextHolder` without saving to the `SecurityContextRepository`, so the `ASYNC` dispatch is anonymous and `AuthorizationFilter` denies it after the SSE body has been flushed.
+- **Suggested Fix (not applied):** add `DispatcherType.ASYNC` to the `dispatcherTypeMatchers(...).permitAll()` rule (the original request was already authorized), or save the context via `RequestAttributeSecurityContextRepository`. Then promote the test out of `known-defect`.
+
 ---
 
 ## 3. Regression Suite Summary
@@ -79,3 +88,8 @@
 After promoting D1–D6 out of `@Tag("known-defect")`, every Gradle verification task passed with zero failures:
 - `./gradlew clean test jacocoTestReport --no-daemon` → **323 passed, 0 failed, 0 skipped** ([evidence/regression-test-run.log](evidence/regression-test-run.log))
 - `./gradlew unitTest` (`281/281`), `./gradlew repositoryTest` (`15/15`), `./gradlew webMvcTest` (`19/19`), `./gradlew integrationTest` (`8/8`), `./gradlew defectTest` (`0/0` open known-defects).
+
+### Modules 5–6 Regression Run (2026-12-20)
+After adding the Module 5–6 suites, the ENV-2 test-profile fix, `EmailServiceTest`, `GeminiEmbeddingModelTest` and the SSE/cache WebMvc tests:
+- `./gradlew clean test jacocoTestReport --no-daemon` → **397 passed, 0 failed, 0 skipped** ([evidence/regression-test-run-modules5-6.log](evidence/regression-test-run-modules5-6.log)); `340` unit + `15` repository + `30` WebMvc + `12` integration.
+- `./gradlew defectTest` → `1` open known-defect (**D14**, failing as expected).

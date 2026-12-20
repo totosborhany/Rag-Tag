@@ -40,7 +40,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import reactor.core.publisher.Flux;
 
 import java.time.Instant;
 import java.util.List;
@@ -52,17 +55,20 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("webmvc")
@@ -445,6 +451,171 @@ class ConversationControllerWebMvcTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.status").value(404))
                     .andExpect(jsonPath("$.error").value("Message not found or does not belong to user"));
+        }
+    }
+
+    @Nested
+    @DisplayName("RAG Chat SSE & Semantic Cache Endpoints (Req 19, 22, 24, 25)")
+    class ChatAndCacheEndpoints {
+
+        @Test
+        @DisplayName("POST /{id}/messages streams SSE 'sources' then 'delta' events from ChatService for the authenticated user")
+        void sendChatMessage_streamsSseEvents() throws Exception {
+            UUID convId = UUID.randomUUID();
+            Flux<ServerSentEvent<Object>> stream = Flux.just(
+                    ServerSentEvent.<Object>builder(List.of("guide.pdf")).event("sources").build(),
+                    ServerSentEvent.<Object>builder("Hello").event("delta").build(),
+                    ServerSentEvent.<Object>builder(" world").event("delta").build());
+            when(chatService.processIntialMessage(userAId, "What is RAG?", convId)).thenReturn(stream);
+
+            MvcResult async = mockMvc.perform(post("/api/v1/conversations/{id}/messages", convId)
+                            .cookie(userACookie)
+                            .accept(MediaType.TEXT_EVENT_STREAM)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"What is RAG?\"}"))
+                    .andExpect(request().asyncStarted())
+                    .andReturn();
+
+            // Events are flushed to the client while streaming (before the async completion dispatch, see D14)
+            async.getAsyncResult(5_000);
+            String body = async.getResponse().getContentAsString();
+
+            assertThat(async.getResponse().getStatus()).isEqualTo(200);
+            assertThat(async.getResponse().getContentType()).startsWith(MediaType.TEXT_EVENT_STREAM_VALUE);
+            assertThat(body).contains("event:sources", "guide.pdf", "event:delta", "Hello", " world");
+            assertThat(body.indexOf("event:sources")).isLessThan(body.indexOf("event:delta"));
+            verify(chatService).processIntialMessage(userAId, "What is RAG?", convId);
+        }
+
+        @Test
+        @Tag("known-defect")
+        @DisplayName("D14: async completion dispatch of the SSE stream must stay authorized (SecurityConfig does not permit DispatcherType.ASYNC)")
+        void sendChatMessage_asyncCompletionDispatch_mustBeAuthorized() throws Exception {
+            UUID convId = UUID.randomUUID();
+            when(chatService.processIntialMessage(userAId, "What is RAG?", convId)).thenReturn(
+                    Flux.just(ServerSentEvent.<Object>builder("Hello").event("delta").build()));
+
+            MvcResult async = mockMvc.perform(post("/api/v1/conversations/{id}/messages", convId)
+                            .cookie(userACookie)
+                            .accept(MediaType.TEXT_EVENT_STREAM)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"What is RAG?\"}"))
+                    .andExpect(request().asyncStarted())
+                    .andReturn();
+
+            // The container re-dispatches (DispatcherType.ASYNC) through the security chain when the Flux completes.
+            // JwtAuthenticationFilter (OncePerRequestFilter) skips async dispatches and never saves the context,
+            // so AuthorizationFilter sees an anonymous user -> 401 / "response is already committed".
+            mockMvc.perform(asyncDispatch(async))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("POST /{id}/messages accepts the 1-char and 500-char prompt boundaries")
+        void sendChatMessage_boundaryLengths_accepted() throws Exception {
+            UUID convId = UUID.randomUUID();
+            when(chatService.processIntialMessage(eq(userAId), anyString(), eq(convId)))
+                    .thenReturn(Flux.just(ServerSentEvent.<Object>builder("ok").event("delta").build()));
+
+            for (String prompt : List.of("a", "x".repeat(500))) {
+                mockMvc.perform(post("/api/v1/conversations/{id}/messages", convId)
+                                .cookie(userACookie)
+                                .accept(MediaType.TEXT_EVENT_STREAM)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"message\":\"" + prompt + "\"}"))
+                        .andExpect(request().asyncStarted());
+            }
+            verify(chatService).processIntialMessage(userAId, "a", convId);
+            verify(chatService).processIntialMessage(userAId, "x".repeat(500), convId);
+        }
+
+        @ParameterizedTest(name = "invalid prompt payload: {0}")
+        @ValueSource(strings = {"{\"message\":\"\"}", "{\"message\":\"   \"}", "{}", "{\"message\":\"__501__\"}"})
+        @DisplayName("POST /{id}/messages rejects blank, missing and 501-char prompts with 400 before calling ChatService")
+        void sendChatMessage_invalidPrompt_returns400(String payload) throws Exception {
+            String json = payload.replace("__501__", "y".repeat(501));
+
+            mockMvc.perform(post("/api/v1/conversations/{id}/messages", UUID.randomUUID())
+                            .cookie(userACookie)
+                            .accept(MediaType.TEXT_EVENT_STREAM, MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(chatService);
+        }
+
+        @Test
+        @DisplayName("POST /{id}/messages without a JWT cookie returns 401 and never reaches ChatService")
+        void sendChatMessage_unauthenticated_returns401() throws Exception {
+            mockMvc.perform(post("/api/v1/conversations/{id}/messages", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"hi\"}"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401));
+
+            verifyNoInteractions(chatService);
+        }
+
+        @Test
+        @DisplayName("POST /{id}/messages forwards the 429 fallback event emitted by ChatService when the LLM limiter is exhausted")
+        void sendChatMessage_rateLimitedFallback_isStreamed() throws Exception {
+            UUID convId = UUID.randomUUID();
+            when(chatService.processIntialMessage(userAId, "6th prompt", convId)).thenReturn(Flux.just(
+                    ServerSentEvent.<Object>builder("Too many requests, please wait").event("error").build()));
+
+            MvcResult async = mockMvc.perform(post("/api/v1/conversations/{id}/messages", convId)
+                            .cookie(userACookie)
+                            .accept(MediaType.TEXT_EVENT_STREAM)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"6th prompt\"}"))
+                    .andExpect(request().asyncStarted())
+                    .andReturn();
+
+            async.getAsyncResult(5_000);
+            assertThat(async.getResponse().getContentAsString()).contains("event:error", "Too many requests");
+        }
+
+        @Test
+        @DisplayName("POST /{id}/messages surfaces a stream error (doOnError path) without leaking a 2xx success body")
+        void sendChatMessage_streamError_isPropagated() throws Exception {
+            UUID convId = UUID.randomUUID();
+            when(chatService.processIntialMessage(userAId, "boom", convId)).thenReturn(
+                    Flux.concat(Flux.just(ServerSentEvent.<Object>builder("partial").event("delta").build()),
+                            Flux.error(new IllegalStateException("LLM stream broke"))));
+
+            MvcResult async = mockMvc.perform(post("/api/v1/conversations/{id}/messages", convId)
+                            .cookie(userACookie)
+                            .accept(MediaType.TEXT_EVENT_STREAM)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"boom\"}"))
+                    .andExpect(request().asyncStarted())
+                    .andReturn();
+
+            async.getAsyncResult(5_000);
+            assertThat(async.getResponse().getContentAsString()).contains("partial").doesNotContain("LLM stream broke");
+        }
+
+        @Test
+        @DisplayName("DELETE /cache returns 204 and clears only the authenticated user's cached answers")
+        void deleteCache_returns204_forCaller() throws Exception {
+            mockMvc.perform(delete("/api/v1/conversations/cache").cookie(userACookie))
+                    .andExpect(status().isNoContent())
+                    .andExpect(content().string(""));
+
+            verify(chatService).deleteMycachedAnswers(userAId);
+            verify(chatService, never()).deleteMycachedAnswers(userBId);
+            verifyNoInteractions(conversationService);
+        }
+
+        @Test
+        @DisplayName("DELETE /cache without authentication returns 401 and clears nothing")
+        void deleteCache_unauthenticated_returns401() throws Exception {
+            mockMvc.perform(delete("/api/v1/conversations/cache"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401));
+
+            verifyNoInteractions(chatService);
         }
     }
 }
