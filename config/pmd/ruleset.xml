@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ruleset name="RAG Hub PMD rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>
+        CSC411 static analysis: PMD's maintained "quickstart" ruleset (general-purpose rules
+        across best practices, error prone, design, performance and code style).
+    </description>
+    <rule ref="rulesets/java/quickstart.xml"/>
+</ruleset>

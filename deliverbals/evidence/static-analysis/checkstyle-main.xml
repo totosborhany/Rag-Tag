@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="14.5.0">
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/RagHubApplication.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/AiWbClient.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/AsyncConfig.java">
+<error line="7" column="8" severity="warning" message="Unused import - org.springframework.scheduling.annotation.EnableAsync." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="12" column="8" severity="warning" message="Unused import - java.util.concurrent.Executor." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/OpenApiConfig.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java">
+<error line="6" column="8" severity="warning" message="Unused import - io.github.bucket4j.distributed.proxy.ProxyManager." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="7" column="1" severity="warning" message="Duplicate import to line 4 - io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager." source="com.puppycrawl.tools.checkstyle.checks.imports.RedundantImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/RedisConfig.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/SecurityConfig.java">
+<error line="10" column="8" severity="warning" message="Unused import - org.springframework.security.config.Customizer." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="11" column="8" severity="warning" message="Unused import - org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="21" column="8" severity="warning" message="Unused import - org.springframework.security.web.csrf.CookieCsrfTokenRepository." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/AuthController.java">
+<error line="18" column="8" severity="warning" message="Unused import - org.springframework.security.core.annotation.AuthenticationPrincipal." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="19" column="47" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - org.springframework.web.bind.annotation.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/ConversationController.java">
+<error line="3" column="33" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - dev.totos.rag_hub.records.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="18" column="8" severity="warning" message="Unused import - org.springframework.security.core.Authentication." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="19" column="8" severity="warning" message="Unused import - org.springframework.security.core.annotation.AuthenticationPrincipal." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="20" column="8" severity="warning" message="Unused import - org.springframework.security.core.context.SecurityContextHolder." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="21" column="47" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - org.springframework.web.bind.annotation.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="22" column="8" severity="warning" message="Unused import - org.springframework.web.servlet.mvc.method.annotation.SseEmitter." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="27" column="8" severity="warning" message="Unused import - java.time.LocalDateTime." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="28" column="8" severity="warning" message="Unused import - java.util.List." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/DocumentController.java">
+<error line="17" column="8" severity="warning" message="Unused import - org.springframework.security.core.annotation.AuthenticationPrincipal." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="18" column="47" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - org.springframework.web.bind.annotation.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="44" column="47" severity="warning" message="Name &apos;UploadDocument&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.MethodNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/UserController.java">
+<error line="8" column="8" severity="warning" message="Unused import - dev.totos.rag_hub.repository.UserRepository." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="18" column="8" severity="warning" message="Unused import - org.springframework.security.core.annotation.AuthenticationPrincipal." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="19" column="47" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - org.springframework.web.bind.annotation.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="39" column="47" severity="warning" message="Name &apos;FindMe&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.MethodNameCheck"/>
+<error line="51" column="31" severity="warning" message="Name &apos;DeleteMe&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.MethodNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/ChatMessage.java">
+<error line="3" column="27" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - jakarta.persistence.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/Conversation.java">
+<error line="3" column="1" severity="warning" message="Redundant import from the same package - dev.totos.rag_hub.entity.ChatMessage." source="com.puppycrawl.tools.checkstyle.checks.imports.RedundantImportCheck"/>
+<error line="7" column="27" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - jakarta.persistence.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="12" column="1" severity="warning" message="Duplicate import to line 8 - java.time.Instant." source="com.puppycrawl.tools.checkstyle.checks.imports.RedundantImportCheck"/>
+<error line="79" column="32" severity="warning" message="&apos;user&apos; hides a field." source="com.puppycrawl.tools.checkstyle.checks.coding.HiddenFieldCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/Document.java">
+<error line="3" column="27" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - jakarta.persistence.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/DocumentStatus.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/MessageRole.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/User.java">
+<error line="3" column="27" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - jakarta.persistence.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/exception/ApiException.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/exception/GlobalExceptionHandler.java">
+<error line="8" column="8" severity="warning" message="Unused import - org.slf4j.LoggerFactory." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="20" column="49" severity="warning" message="Only one statement per line allowed." source="com.puppycrawl.tools.checkstyle.checks.coding.OneStatementPerLineCheck"/>
+<error line="20" column="49" severity="warning" message="Duplicate import to line 12 - org.springframework.http.converter.HttpMessageNotReadableException." source="com.puppycrawl.tools.checkstyle.checks.imports.RedundantImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ChatMessageDto.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ChatRequest.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ChatResponse.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ConversationDto.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/CreateConversationRequest.java">
+<error line="3" column="8" severity="warning" message="Unused import - jakarta.annotation.Nullable." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/DocumentResponse.java">
+<error line="4" column="8" severity="warning" message="Unused import - jakarta.persistence.Column." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="5" column="8" severity="warning" message="Unused import - jakarta.persistence.EnumType." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="6" column="8" severity="warning" message="Unused import - jakarta.persistence.Enumerated." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="7" column="8" severity="warning" message="Unused import - org.hibernate.annotations.CreationTimestamp." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ErrorResponse.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/LoginRequest.java">
+<error line="4" column="8" severity="warning" message="Unused import - jakarta.validation.constraints.Pattern." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="5" column="8" severity="warning" message="Unused import - jakarta.validation.constraints.Size." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/SavedUser.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/UserUpdateRecord.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/cursorPageResponse.java">
+<error line="6" column="15" severity="warning" message="Name &apos;cursorPageResponse&apos; must match pattern &apos;^[A-Z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.TypeNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/RegisterRequest.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/ResetPasswordRecord.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/UserPasswordRecord.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/ChatMessageRepository.java">
+<error line="13" column="8" severity="warning" message="Unused import - java.util.Optional." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/ConversationRepository.java">
+<error line="11" column="8" severity="warning" message="Unused import - java.util.List." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/DocumentRepository.java">
+<error line="13" column="8" severity="warning" message="Unused import - java.util.List." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/UserRepository.java">
+<error line="5" column="8" severity="warning" message="Unused import - org.springframework.data.jpa.repository.Query." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/DelegatingAuthenticationEntryPoint.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/IpRateLimitingFilter.java">
+<error line="2" column="8" severity="warning" message="Unused import - dev.totos.rag_hub.exception.ApiException." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="11" column="8" severity="warning" message="Unused import - org.springframework.http.HttpStatus." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="12" column="8" severity="warning" message="Unused import - org.springframework.http.MediaType." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/RateLimitHandler.java">
+<error line="4" column="8" severity="warning" message="Unused import - jakarta.servlet.http.HttpServlet." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/JwtAuthenticationFilter.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/ChatService.java">
+<error line="41" column="33" severity="warning" message="Name &apos;logger&apos; must match pattern &apos;^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/ConversationService.java">
+<error line="16" column="39" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - org.springframework.data.domain.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+<error line="25" column="8" severity="warning" message="Unused import - java.time.LocalDateTime." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="26" column="17" severity="warning" message="Using the &apos;.*&apos; form of import should be avoided - java.util.*." source="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStarImportCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/EmailService.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/TokenUsageLimitQuota.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/UserService.java">
+<error line="15" column="8" severity="warning" message="Unused import - java.util.Optional." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/authService.java">
+<error line="7" column="8" severity="warning" message="Unused import - io.github.resilience4j.ratelimiter.annotation.RateLimiter." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="13" column="8" severity="warning" message="Unused import - org.springframework.web.util.UriComponentsBuilder." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="15" column="8" severity="warning" message="Unused import - java.time.Duration." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="19" column="14" severity="warning" message="Name &apos;authService&apos; must match pattern &apos;^[A-Z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.TypeNameCheck"/>
+<error line="44" column="16" severity="warning" message="Name &apos;Login&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.MethodNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/DocumentService.java">
+<error line="7" column="8" severity="warning" message="Unused import - io.github.resilience4j.ratelimiter.annotation.RateLimiter." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="8" column="8" severity="warning" message="Unused import - org.springframework.ai.reader.tika.TikaDocumentReader." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+<error line="28" column="40" severity="warning" message="Name &apos;ProcessSingleFileUtil&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.MemberNameCheck"/>
+<error line="36" column="78" severity="warning" message="Name &apos;ProcessSingleFileUtil&apos; must match pattern &apos;^[a-z][a-zA-Z0-9]*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.ParameterNameCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/JwtService.java">
+<error line="13" column="8" severity="warning" message="Unused import - java.time.Duration." source="com.puppycrawl.tools.checkstyle.checks.imports.UnusedImportsCheck"/>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/utils/RedisUtil.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/utils/CookieUtils.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/utils/ProcessSingleFileUtil.java">
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/utils/SaveToCacheUtil.java">
+<error line="18" column="33" severity="warning" message="Name &apos;log&apos; must match pattern &apos;^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$&apos;." source="com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck"/>
+</file>
+</checkstyle>

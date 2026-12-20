@@ -72,14 +72,14 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **R-05** | Reliability | Timestamp-only cursor pagination dropping co-timestamped boundary rows (D10) | Medium | Medium | Deterministic test timestamps; logged D10 for `(createdAt DESC, id DESC)` tie-breaker | **Open** |
 | **R-06** | Portability | Host Tesseract without `eng` tessdata breaking Tika blank-PDF tests (ENV-1) | Medium | Medium | Test-only `tika-config.xml` excluding `TesseractOCRParser` | **Mitigated** |
 | **R-07** | Infrastructure | Docker Engine 29+ rejecting Testcontainers 1.19.x API v1.32 | High | Medium | Pinned `testcontainers.version = "1.21.4"` in `build.gradle` | **Closed** |
-| **R-08** | Scope / Schedule | Performance benchmarks, static analysis plugins, and teammate reflections remain incomplete (remote CI evidence completed) | Medium | Medium | Tracked explicitly as `PENDING` across deliverables | **Open** |
+| **R-08** | Scope / Schedule | Teammate reflections (challenges & lessons sections) remain incomplete. Performance evidence, static analysis and remote CI evidence are completed | Medium | Medium | Tracked explicitly as `PENDING` in the reflection files | **Open** |
 
 ---
 
 ## 5. Code & Test Review Findings
 
 - **Fixed Production Defects (D1–D6):** See [defects-and-regression.md](defects-and-regression.md) for full lifecycle details (`CookieUtils`, `JwtService`, `DocumentService`, `ProcessSingleFileUtil`, and password DTOs).
-- **Open Production Findings (D7–D13):** `Conversation.getUserId()` infinite recursion (`D7`), wrong Lettuce `@Param` import in repositories (`D8`), `getMessagesForConversation` returning `200 []` instead of `404` for unowned/missing conversations (`D9`), timestamp-only cursor without tie-breaker (`D10`), unused `ChatMessageRepository#findMessages(LocalDateTime)` (`D11`), unused `idsToDelete` & `System.out.println` catch in `ConversationService#deleteMessage` (`D12`), `MethodArgumentTypeMismatchException` mapped to `404` instead of `400` (`D13`), and duplicate `springdoc-openapi-starter-webmvc-ui` dependency in `build.gradle:31,45`.
+- **Open Production Findings (D7–D17):** `Conversation.getUserId()` infinite recursion (`D7`), wrong Lettuce `@Param` import in repositories (`D8`), `getMessagesForConversation` returning `200 []` instead of `404` for unowned/missing conversations (`D9`), timestamp-only cursor without tie-breaker (`D10`), unused `ChatMessageRepository#findMessages(LocalDateTime)` (`D11`), unused `idsToDelete` & `System.out.println` catch in `ConversationService#deleteMessage` (`D12`), `MethodArgumentTypeMismatchException` mapped to `404` instead of `400` (`D13`), and duplicate `springdoc-openapi-starter-webmvc-ui` dependency in `build.gradle:31,45`. Static analysis (§6) independently **confirmed D7 and D12** and added two new low-severity findings (**D14**, **D15**).
 - **Test Suite Review Findings:**
   - *Resolved:* Tagged `ConversationServiceTest` (`unit`), added `repository`/`webmvc`/`integration` tags and Gradle tasks, fixed JaCoCo to aggregate all `*.exec` files, and cleaned merge residue/duplicates in `JwtAuthenticationFilterTest`.
   - *Open:* `AuthControllerTest`, `UserControllerTest`, and `DocumentControllerTest` are plain Mockito unit tests rather than `@WebMvcTest` slice tests; `EmailService` still lacks a dedicated unit test.
@@ -96,5 +96,33 @@ Note: src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java uses unc
 - `RateLimiterConfig.java`: Bucket4j Lettuce builder deprecation under `8.10.1`.
 - `GeminiEmbeddingConfig.java:74`: Unchecked cast `(List<Double>) embeddingMap.get("values")`.
 
-### Dedicated Static Analysis Tools — **STATUS: PENDING**
-Checkstyle, SpotBugs, PMD, and SonarQube are **not yet configured** in `build.gradle`. To complete this item, add plugin configuration, run `./gradlew check`, and attach the resulting tool report.
+### Dedicated Static Analysis Tools: Checkstyle, PMD, SpotBugs (own execution, commit `2f86125`)
+
+**How to run:** `./gradlew staticAnalysis` runs three tools on `src/main` and writes reports to `build/reports/{checkstyle,pmd,spotbugs}/`.
+The findings are reported, not enforced (`ignoreFailures = true`), so they never break the test jobs in CI.
+
+| Tool | Version | What it checks | Configuration | Raw output |
+|---|---|---|---|---|
+| **Checkstyle** | 14.5.0 | Source rules: unused/star imports, empty catch, `equals`/`hashCode`, naming conventions | [config/checkstyle/checkstyle.xml](../config/checkstyle/checkstyle.xml) (curated, formatting rules left out) | [XML](evidence/static-analysis/checkstyle-main.xml) · [HTML](evidence/static-analysis/checkstyle-main.html) |
+| **PMD** | 7.30.0 | Source rules: best practices, error-prone, design, code style | [config/pmd/ruleset.xml](../config/pmd/ruleset.xml) (PMD `quickstart`) | [XML](evidence/static-analysis/pmd-main.xml) · [HTML](evidence/static-analysis/pmd-main.html) |
+| **SpotBugs** | 4.10.5 (Gradle plugin 6.5.15) | Bytecode bug patterns: correctness, bad practice, exposure, null-safety | effort `MAX`, confidence ≥ `MEDIUM` | [XML](evidence/static-analysis/spotbugs-main.xml) · [HTML](evidence/static-analysis/spotbugs-main.html) |
+
+#### Results summary
+| Tool | Findings | Breakdown |
+|---|---:|---|
+| Checkstyle | **67** warnings in 29 files | `UnusedImports` 40, `AvoidStarImport` 11, `RedundantImport` 4, `MethodName` 4, `TypeName` 2, `ConstantName` 2, `HiddenField` 1, `OneStatementPerLine` 1, `MemberName` 1, `ParameterName` 1 |
+| PMD | **69** violations | `UnnecessaryImport` 44, `GuardLogStatement` 5, `MethodNamingConventions` 4, `UncommentedEmptyConstructor` 4, `VariableCanBeInlined` 3, `ClassNamingConventions` 2, `UselessParentheses` 2, `UnusedLocalVariable` 1, `UnnecessarySemicolon` 1, `FormalParameterNamingConventions` 1, `UseLocaleWithCaseConversions` 1, `UseCollectionIsEmpty` 1 |
+| SpotBugs | **35** bugs (1 high, 34 medium priority) | `EI_EXPOSE_REP2` 17, `EI_EXPOSE_REP` 5, `NM_METHOD_NAMING_CONVENTION` 4, `NM_CLASS_NAMING_CONVENTION` 2, `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` 2, `IL_INFINITE_RECURSIVE_LOOP` 1, `UC_USELESS_OBJECT` 1, `DLS_DEAD_LOCAL_STORE` 1, `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` 1, `VA_FORMAT_STRING_USES_NEWLINE` 1 |
+
+#### Triage of the findings that matter
+| Finding | Tool(s) | Location | Triage |
+|---|---|---|---|
+| **Infinite recursive loop** (`IL_INFINITE_RECURSIVE_LOOP`, high priority) | SpotBugs | `entity/Conversation.java:78` | **Confirms D7**, found independently of the manual review. `getUserId()` calls itself and throws `StackOverflowError` when invoked. |
+| Useless object `idsToDelete` (`UC_USELESS_OBJECT`) | SpotBugs | `service/ConversationService.java:148` | **Confirms D12** (unused list). |
+| Dead local `response` map (`DLS_DEAD_LOCAL_STORE`, `UnusedLocalVariable`) | SpotBugs + PMD | `controllers/DocumentController.java:116` | **New → D14** (Low). Leftover code: the response body is built and then discarded (`204` has no body). |
+| Ignored `File.delete()` result (`RV_RETURN_VALUE_IGNORED_BAD_PRACTICE`) | SpotBugs | `utils/ProcessSingleFileUtil.java:60` | **New → D15** (Low). If deleting the uploaded temp file fails, nothing is logged, so temp files can pile up unnoticed. |
+| Java naming violations: class `authService`, record `cursorPageResponse`, methods `Login`/`FindMe`/`DeleteMe`/`UploadDocument`, field/parameter `ProcessSingleFileUtil` | Checkstyle + PMD + SpotBugs | `service/authService.java`, `records/cursorPageResponse.java`, controllers, `service/DocumentService.java:28,36` | Maintainability. All three tools agree. A rename is a safe refactor but touches tests, so it is left for a separate change. |
+| `toLowerCase()` without `Locale` | PMD | `service/DocumentService.java:72` | Low. The file extension check depends on the default locale (e.g. Turkish dotless `ı`). No supported extension contains `I`, so there is no current impact; `Locale.ROOT` would make it explicit. |
+| Possible null from `similaritySearch(...)` | SpotBugs | `service/ChatService.java:116,178` | Low. `VectorStore` implementations return an empty list, not `null`. Noted as defensive-coding advice. |
+| `EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (22) | SpotBugs | Spring beans (constructor-injected), JPA entities, records with `List` fields | **False positives in this context.** Spring-managed singletons and JPA entities deliberately share references; these patterns are expected. |
+| Unused / redundant / star imports (Checkstyle 55, PMD 44) | Checkstyle + PMD | 29 files | Cosmetic. They overlap between the two tools; they can be cleaned up automatically by the IDE. |

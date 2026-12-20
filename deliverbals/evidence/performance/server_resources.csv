@@ -1,0 +1,10 @@
+workload,level,server_cpu_cores,server_rss_mb
+W1_api_mix,1,0.83,708.8
+W1_api_mix,5,1.238,718.4
+W1_api_mix,10,1.824,719.3
+W1_api_mix,25,2.626,719.6
+W1_api_mix,50,2.876,719.7
+W2_login,1,0.987,720.7
+W2_login,5,4.963,721.3
+W2_login,10,9.811,721.7
+W2_login,25,9.859,721.7

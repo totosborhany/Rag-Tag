@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.30.0" timestamp="2026-12-20T12:59:31.629">
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/AsyncConfig.java">
+<violation beginline="7" endline="7" begincolumn="1" endcolumn="62" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="AsyncConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.scheduling.annotation.EnableAsync'
+</violation>
+<violation beginline="12" endline="12" begincolumn="1" endcolumn="38" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="AsyncConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.concurrent.Executor'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java">
+<violation beginline="6" endline="6" begincolumn="1" endcolumn="58" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="RateLimiterConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'io.github.bucket4j.distributed.proxy.ProxyManager'
+</violation>
+<violation beginline="7" endline="7" begincolumn="1" endcolumn="70" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="RateLimiterConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Duplicate import 'io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/config/SecurityConfig.java">
+<violation beginline="10" endline="10" begincolumn="1" endcolumn="55" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="SecurityConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.config.Customizer'
+</violation>
+<violation beginline="11" endline="11" begincolumn="1" endcolumn="97" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="SecurityConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity'
+</violation>
+<violation beginline="21" endline="21" begincolumn="1" endcolumn="72" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.config" class="SecurityConfig" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.web.csrf.CookieCsrfTokenRepository'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/AuthController.java">
+<violation beginline="18" endline="18" begincolumn="1" endcolumn="77" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="AuthController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.annotation.AuthenticationPrincipal'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/ConversationController.java">
+<violation beginline="18" endline="18" begincolumn="1" endcolumn="57" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.Authentication'
+</violation>
+<violation beginline="19" endline="19" begincolumn="1" endcolumn="77" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.annotation.AuthenticationPrincipal'
+</violation>
+<violation beginline="20" endline="20" begincolumn="1" endcolumn="72" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.context.SecurityContextHolder'
+</violation>
+<violation beginline="22" endline="22" begincolumn="1" endcolumn="73" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.web.servlet.mvc.method.annotation.SseEmitter'
+</violation>
+<violation beginline="27" endline="27" begincolumn="1" endcolumn="32" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.time.LocalDateTime'
+</violation>
+<violation beginline="28" endline="28" begincolumn="1" endcolumn="23" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="ConversationController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.List'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/DocumentController.java">
+<violation beginline="17" endline="17" begincolumn="1" endcolumn="77" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="DocumentController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.annotation.AuthenticationPrincipal'
+</violation>
+<violation beginline="44" endline="44" begincolumn="47" endcolumn="61" rule="MethodNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="DocumentController" method="UploadDocument" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#methodnamingconventions" priority="1">
+The instance method name 'UploadDocument' doesn't match '[a-z][a-zA-Z0-9]*'
+</violation>
+<violation beginline="116" endline="116" begincolumn="28" endcolumn="36" rule="UnusedLocalVariable" ruleset="Best Practices" package="dev.totos.rag_hub.controllers" class="DocumentController" method="deleteMyDocument" variable="response" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#unusedlocalvariable" priority="3">
+Avoid unused local variables such as 'response'.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/controllers/UserController.java">
+<violation beginline="8" endline="8" begincolumn="1" endcolumn="52" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="UserController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'dev.totos.rag_hub.repository.UserRepository'
+</violation>
+<violation beginline="18" endline="18" begincolumn="1" endcolumn="77" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="UserController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.security.core.annotation.AuthenticationPrincipal'
+</violation>
+<violation beginline="39" endline="39" begincolumn="47" endcolumn="53" rule="MethodNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="UserController" method="FindMe" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#methodnamingconventions" priority="1">
+The instance method name 'FindMe' doesn't match '[a-z][a-zA-Z0-9]*'
+</violation>
+<violation beginline="51" endline="51" begincolumn="31" endcolumn="39" rule="MethodNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.controllers" class="UserController" method="DeleteMe" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#methodnamingconventions" priority="1">
+The instance method name 'DeleteMe' doesn't match '[a-z][a-zA-Z0-9]*'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/ChatMessage.java">
+<violation beginline="31" endline="31" begincolumn="34" endcolumn="35" rule="UnnecessarySemicolon" ruleset="Code Style" package="dev.totos.rag_hub.entity" class="ChatMessage" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessarysemicolon" priority="3">
+Unnecessary semicolon
+</violation>
+<violation beginline="42" endline="42" begincolumn="12" endcolumn="23" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="dev.totos.rag_hub.entity" class="ChatMessage" method="ChatMessage" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/Conversation.java">
+<violation beginline="3" endline="3" begincolumn="1" endcolumn="45" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.entity" class="Conversation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unnecessary import from the current package 'dev.totos.rag_hub.entity.ChatMessage'
+</violation>
+<violation beginline="12" endline="12" begincolumn="1" endcolumn="26" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.entity" class="Conversation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Duplicate import 'java.time.Instant'
+</violation>
+<violation beginline="70" endline="70" begincolumn="12" endcolumn="24" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="dev.totos.rag_hub.entity" class="Conversation" method="Conversation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/Document.java">
+<violation beginline="49" endline="49" begincolumn="12" endcolumn="20" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="dev.totos.rag_hub.entity" class="Document" method="Document" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/entity/User.java">
+<violation beginline="54" endline="54" begincolumn="12" endcolumn="16" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="dev.totos.rag_hub.entity" class="User" method="User" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/exception/GlobalExceptionHandler.java">
+<violation beginline="8" endline="8" begincolumn="1" endcolumn="32" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.exception" class="GlobalExceptionHandler" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.slf4j.LoggerFactory'
+</violation>
+<violation beginline="20" endline="20" begincolumn="49" endcolumn="123" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.exception" class="GlobalExceptionHandler" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Duplicate import 'org.springframework.http.converter.HttpMessageNotReadableException'
+</violation>
+<violation beginline="97" endline="97" begincolumn="9" endcolumn="93" rule="GuardLogStatement" ruleset="Best Practices" package="dev.totos.rag_hub.exception" class="GlobalExceptionHandler" method="handleRateLimitError" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="109" endline="109" begincolumn="9" endcolumn="81" rule="GuardLogStatement" ruleset="Best Practices" package="dev.totos.rag_hub.exception" class="GlobalExceptionHandler" method="handleClientDisconnect" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="130" endline="130" begincolumn="9" endcolumn="92" rule="GuardLogStatement" ruleset="Best Practices" package="dev.totos.rag_hub.exception" class="GlobalExceptionHandler" method="handleGeneralException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/CreateConversationRequest.java">
+<violation beginline="3" endline="3" begincolumn="1" endcolumn="36" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="CreateConversationRequest" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.annotation.Nullable'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/DocumentResponse.java">
+<violation beginline="4" endline="4" begincolumn="1" endcolumn="35" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="DocumentResponse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.persistence.Column'
+</violation>
+<violation beginline="5" endline="5" begincolumn="1" endcolumn="37" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="DocumentResponse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.persistence.EnumType'
+</violation>
+<violation beginline="6" endline="6" begincolumn="1" endcolumn="39" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="DocumentResponse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.persistence.Enumerated'
+</violation>
+<violation beginline="7" endline="7" begincolumn="1" endcolumn="52" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="DocumentResponse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.hibernate.annotations.CreationTimestamp'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/LoginRequest.java">
+<violation beginline="4" endline="4" begincolumn="1" endcolumn="47" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="LoginRequest" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.validation.constraints.Pattern'
+</violation>
+<violation beginline="5" endline="5" begincolumn="1" endcolumn="44" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.records" class="LoginRequest" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.validation.constraints.Size'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/records/cursorPageResponse.java">
+<violation beginline="6" endline="6" begincolumn="15" endcolumn="33" rule="ClassNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.records" class="cursorPageResponse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#classnamingconventions" priority="1">
+The record name 'cursorPageResponse' doesn't match '[A-Z][a-zA-Z0-9]*'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/ChatMessageRepository.java">
+<violation beginline="13" endline="13" begincolumn="1" endcolumn="27" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.repository" class="ChatMessageRepository" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.Optional'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/ConversationRepository.java">
+<violation beginline="11" endline="11" begincolumn="1" endcolumn="23" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.repository" class="ConversationRepository" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.List'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/DocumentRepository.java">
+<violation beginline="13" endline="13" begincolumn="1" endcolumn="23" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.repository" class="DocumentRepository" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.List'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/repository/UserRepository.java">
+<violation beginline="5" endline="5" begincolumn="1" endcolumn="54" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.repository" class="UserRepository" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.data.jpa.repository.Query'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/IpRateLimitingFilter.java">
+<violation beginline="2" endline="2" begincolumn="1" endcolumn="49" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.security" class="IpRateLimitingFilter" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'dev.totos.rag_hub.exception.ApiException'
+</violation>
+<violation beginline="11" endline="11" begincolumn="1" endcolumn="44" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.security" class="IpRateLimitingFilter" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.http.HttpStatus'
+</violation>
+<violation beginline="12" endline="12" begincolumn="1" endcolumn="43" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.security" class="IpRateLimitingFilter" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.http.MediaType'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/security/RateLimitHandler.java">
+<violation beginline="4" endline="4" begincolumn="1" endcolumn="41" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.security" class="RateLimitHandler" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'jakarta.servlet.http.HttpServlet'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/ChatService.java">
+<violation beginline="243" endline="243" begincolumn="49" endcolumn="125" rule="GuardLogStatement" ruleset="Best Practices" package="dev.totos.rag_hub.service" class="ChatService" method="processMessage" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="274" endline="274" begincolumn="25" endcolumn="95" rule="GuardLogStatement" ruleset="Best Practices" package="dev.totos.rag_hub.service" class="ChatService" method="processMessage" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/ConversationService.java">
+<violation beginline="25" endline="25" begincolumn="1" endcolumn="32" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="ConversationService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.time.LocalDateTime'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/DocumentService.java">
+<violation beginline="7" endline="7" begincolumn="1" endcolumn="66" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="DocumentService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'io.github.resilience4j.ratelimiter.annotation.RateLimiter'
+</violation>
+<violation beginline="8" endline="8" begincolumn="1" endcolumn="62" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="DocumentService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.ai.reader.tika.TikaDocumentReader'
+</violation>
+<violation beginline="36" endline="36" begincolumn="78" endcolumn="99" rule="FormalParameterNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.service" class="DocumentService" method="DocumentService" variable="ProcessSingleFileUtil" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#formalparameternamingconventions" priority="1">
+The method parameter name 'ProcessSingleFileUtil' doesn't match '[a-z][a-zA-Z0-9]*'
+</violation>
+<violation beginline="72" endline="72" begincolumn="28" endcolumn="91" rule="UseLocaleWithCaseConversions" ruleset="Error Prone" package="dev.totos.rag_hub.service" class="DocumentService" method="validateFile" variable="extension" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_errorprone.html#uselocalewithcaseconversions" priority="3">
+When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+</violation>
+<violation beginline="92" endline="92" begincolumn="14" endcolumn="24" rule="VariableCanBeInlined" ruleset="Code Style" package="dev.totos.rag_hub.service" class="DocumentService" method="findMyDocument" variable="myDocument" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#variablecanbeinlined" priority="3">
+Consider simply using the value vs. storing it in local variable 'myDocument'.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/JwtService.java">
+<violation beginline="13" endline="13" begincolumn="1" endcolumn="27" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="JwtService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.time.Duration'
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/UserService.java">
+<violation beginline="15" endline="15" begincolumn="1" endcolumn="27" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="UserService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.util.Optional'
+</violation>
+<violation beginline="35" endline="35" begincolumn="14" endcolumn="20" rule="VariableCanBeInlined" ruleset="Code Style" package="dev.totos.rag_hub.service" class="UserService" method="findMe" variable="myUser" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#variablecanbeinlined" priority="3">
+Consider simply using the value vs. storing it in local variable 'myUser'.
+</violation>
+<violation beginline="89" endline="89" begincolumn="13" endcolumn="53" rule="UselessParentheses" ruleset="Code Style" package="dev.totos.rag_hub.service" class="UserService" method="updateUserPassword" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `newPassword.equals(confirmNewPassword)`.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/service/authService.java">
+<violation beginline="7" endline="7" begincolumn="1" endcolumn="66" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'io.github.resilience4j.ratelimiter.annotation.RateLimiter'
+</violation>
+<violation beginline="13" endline="13" begincolumn="1" endcolumn="58" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'org.springframework.web.util.UriComponentsBuilder'
+</violation>
+<violation beginline="15" endline="15" begincolumn="1" endcolumn="27" rule="UnnecessaryImport" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'java.time.Duration'
+</violation>
+<violation beginline="19" endline="19" begincolumn="14" endcolumn="25" rule="ClassNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#classnamingconventions" priority="1">
+The class name 'authService' doesn't match '[A-Z][a-zA-Z0-9]*'
+</violation>
+<violation beginline="41" endline="41" begincolumn="13" endcolumn="21" rule="VariableCanBeInlined" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" method="createUser" variable="thesaved" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#variablecanbeinlined" priority="3">
+Consider simply using the value vs. storing it in local variable 'thesaved'.
+</violation>
+<violation beginline="44" endline="44" begincolumn="16" endcolumn="21" rule="MethodNamingConventions" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" method="Login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#methodnamingconventions" priority="1">
+The instance method name 'Login' doesn't match '[a-z][a-zA-Z0-9]*'
+</violation>
+<violation beginline="80" endline="80" begincolumn="13" endcolumn="53" rule="UselessParentheses" ruleset="Code Style" package="dev.totos.rag_hub.service" class="authService" method="processResetPassword" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `newPassword.equals(confirmNewPassword)`.
+</violation>
+</file>
+<file name="<home> study/Last Year First semester/V&amp;V/Project/Rag-Tag/src/main/java/dev/totos/rag_hub/utils/ProcessSingleFileUtil.java">
+<violation beginline="47" endline="47" begincolumn="16" endcolumn="39" rule="UseCollectionIsEmpty" ruleset="Best Practices" package="dev.totos.rag_hub.utils" class="ProcessSingleFileUtil" method="processSingleFile" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_rules_java_bestpractices.html#usecollectionisempty" priority="3">
+Substitute calls to size() == 0 (or size() != 0, size() &gt; 0, size() &lt; 1) with calls to isEmpty()
+</violation>
+</file>
+</pmd>

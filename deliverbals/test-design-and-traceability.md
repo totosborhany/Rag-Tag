@@ -109,19 +109,22 @@ All **408** executed tests passed in [evidence/regression-test-run.log](evidence
 
 ## 5. Requirements-to-Test Traceability Matrix
 
-| Req. | Unit | Repository | WebMvc | Integration | Linked Defects | Coverage Status |
-|---|---|---|---|---|---|---|
-| **Req 1** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest` | — | PENDING | PENDING | D6 (Closed) | Covered (Unit) |
-| **Req 2** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | — | Covered (Unit) |
-| **Req 3** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | D2 (Closed) | Covered (Unit) |
-| **Req 4** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | D1 (Closed) | Covered (Unit) |
-| **Req 5** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `RedisUtilTest` | — | PENDING | PENDING | — | Partial (`EmailService` pending) |
-| **Req 6–8** | `UserControllerTest`, `UserServiceTest`, `UserRequestValidationTest` | — | PENDING | PENDING | — | Covered (Unit) |
-| **Req 9** | `UserControllerTest`, `UserServiceTest`, `CookieUtilsTest` | `ConversationAndChatMessageRepositoryTest` (User cascade) | PENDING | PENDING | D1 (Closed) | Covered (Unit + Repo) |
-| **Req 10–14** | `DocumentControllerTest`, `DocumentServiceTest`, `ProcessSingleFileUtilTest` (Real Tika) | — | PENDING | PENDING | D3, D4, D5 (Closed); ENV-1 | Covered (Unit + Real Tika) |
-| **Req 15–18** | `ConversationServiceTest`, `ConversationControllerTest` | `ConversationAndChatMessageRepositoryTest` | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest` | D7–D13 (Open) | **Covered (All 4 Layers)** |
-| **Req 19–21** | `ChatRequestValidationTest`, `ChatServiceTest` (HTTP SSE + `StepVerifier`), `SaveToCacheUtilTest`, `ConversationControllerTest` (SSE endpoint) | — | — | — | — | **Covered (Unit + HTTP SSE)** |
-| **Req 22** | `ChatServiceTest`, `ConversationControllerTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real PgVector) | — | **Covered (Unit + Integration)** |
-| **Req 23** | `TokenUsageLimitQuotaTest` (`StepVerifier`), `ChatServiceTest` | — | — | — | — | **Covered (Unit BVA)** |
-| **Req 24** | `IpRateLimitingFilterTest`, `GlobalExceptionHandlerTest`, `ChatServiceTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real Redis + Resilience4j) | — | **Covered (Unit + Integration)** |
-| **Req 25** | `JwtAuthenticationFilterTest`, `GlobalExceptionHandlerTest` | — | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest`, `RateLimitingAndErrorHandlingIntegrationTest`, `RagHubApplicationTests` | D13 (Open) | **Covered (All Layers)** |
+| Req. | Unit | Repository | WebMvc | Integration | System (black-box `pytest`) | Linked Defects | Coverage Status |
+|---|---|---|---|---|---|---|---|
+| **Req 1** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest` | — | PENDING | PENDING | `test_auth_ep_bva` | D6 (Closed) | Covered (Unit) |
+| **Req 2** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | `test_auth_ep_bva`, `test_auth_state_transitions` | — | Covered (Unit) |
+| **Req 3** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | `test_auth_state_transitions` | D2 (Closed) | Covered (Unit) |
+| **Req 4** | `AuthControllerTest`, `JwtServiceTest`, `CookieUtilsTest`, `RedisUtilTest` | — | PENDING | PENDING | `test_auth_state_transitions` | D1 (Closed) | Covered (Unit) |
+| **Req 5** | `AuthRequestValidationTest`, `AuthControllerTest`, `AuthServiceTest`, `RedisUtilTest` | — | PENDING | PENDING | `test_auth_ep_bva` | D16 (Open) | Partial (`EmailService` pending) |
+| **Req 6–8** | `UserControllerTest`, `UserServiceTest`, `UserRequestValidationTest` | — | PENDING | PENDING | `test_users_ep_bva` | — | Covered (Unit) |
+| **Req 9** | `UserControllerTest`, `UserServiceTest`, `CookieUtilsTest` | `ConversationAndChatMessageRepositoryTest` (User cascade) | PENDING | PENDING | `test_users_ep_bva`, `test_auth_state_transitions` | D1 (Closed) | Covered (Unit + Repo) |
+| **Req 10–14** | `DocumentControllerTest`, `DocumentServiceTest`, `ProcessSingleFileUtilTest` (Real Tika) | — | PENDING | PENDING | `test_documents_ep_bva`, `test_documents_state_transitions` (embedding cases: `rag`) | D3, D4, D5 (Closed); D14, D15, D17 (Open); ENV-1 | Covered (Unit + Real Tika) |
+| **Req 15–18** | `ConversationServiceTest`, `ConversationControllerTest` | `ConversationAndChatMessageRepositoryTest` | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest` | `test_conversations_ep_bva`, `test_conversations_state_transitions` | D7–D13 (Open) | **Covered (All 4 Layers)** |
+| **Req 19–21** | `ChatRequestValidationTest`, `ChatServiceTest` (HTTP SSE + `StepVerifier`), `SaveToCacheUtilTest`, `ConversationControllerTest` (SSE endpoint) | — | — | — | `test_conversations_ep_bva`, `test_conversations_state_transitions` (`rag`) | — | **Covered (Unit + HTTP SSE)** |
+| **Req 22** | `ChatServiceTest`, `ConversationControllerTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real PgVector) | `test_conversations_state_transitions` (`rag`) | — | **Covered (Unit + Integration)** |
+| **Req 23** | `TokenUsageLimitQuotaTest` (`StepVerifier`), `ChatServiceTest` | — | — | — | — | — | **Covered (Unit BVA)** |
+| **Req 24** | `IpRateLimitingFilterTest`, `GlobalExceptionHandlerTest`, `ChatServiceTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real Redis + Resilience4j) | `test_rate_limit_bva` | — | **Covered (Unit + Integration)** |
+| **Req 25** | `JwtAuthenticationFilterTest`, `GlobalExceptionHandlerTest` | — | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest`, `RateLimitingAndErrorHandlingIntegrationTest`, `RagHubApplicationTests` | `test_auth_ep_bva`, `test_auth_state_transitions` (`401` cases) | D13, D16, D17 (Open) | **Covered (All Layers)** |
+
+**System-level column:** the black-box `pytest` suite in [../blackbox_tests/](../blackbox_tests/) runs over HTTP/SSE against a running server, using EP/BVA and state-transition design ([specification](../blackbox_tests/TEST_SPECIFICATION.md)).
+Our run: **78 passed, 4 failed, 16 `rag` tests deselected** (no Gemini key). See the [log](evidence/blackbox/pytest-run.log) and [report](evidence/blackbox/report.html). The failures are triaged in [defects-and-regression.md §4](defects-and-regression.md#4-black-box-system-level-findings) (D9, D16, D17, plus one test-oracle error).
