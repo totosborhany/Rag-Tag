@@ -61,12 +61,12 @@ dependencies {
 	// --- Development & Testing ---
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 	testImplementation 'org.springframework.security:spring-security-test'
 	testImplementation 'io.projectreactor:reactor-test'
 	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 	testImplementation 'org.testcontainers:junit-jupiter'
 	testImplementation 'org.testcontainers:postgresql'
+	testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 	testCompileOnly 'org.projectlombok:lombok'
 	testAnnotationProcessor 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -79,9 +79,6 @@ dependencyManagement {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
-	environment 'DOCKER_API_VERSION', '1.44'
-	systemProperty 'api.version', '1.44'
 	description = 'Runs all non-defect tests (unit, repository, webmvc, integration), excluding explicitly tagged known-defect tests.'
 	useJUnitPlatform {
 		excludeTags 'known-defect'

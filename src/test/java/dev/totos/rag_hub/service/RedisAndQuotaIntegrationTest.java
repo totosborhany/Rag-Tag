@@ -4,15 +4,16 @@ import dev.totos.rag_hub.support.AbstractIntegrationTest;
 import dev.totos.rag_hub.utils.RedisUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.netty.http.client.HttpClient;
 import reactor.test.StepVerifier;
 
+import java.net.InetSocketAddress;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -29,8 +30,8 @@ class RedisAndQuotaIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    @LocalServerPort
+    private int port;
 
     @Test
     void redisUtil_storesRefreshAndResetTokensWithExpectedTtlsAndDeletion() {
@@ -94,20 +95,31 @@ class RedisAndQuotaIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void ipRateLimitingFilter_persistsBucketStateInRedisAndReturns429OnEleventhCall() {
-        String pinnedIp = "203.0.113." + (Math.abs(UUID.randomUUID().hashCode()) % 200 + 10);
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("X-Forwarded-For", pinnedIp);
-        HttpEntity<Void> entity = new HttpEntity<>(headers);
+        String pinnedIp = "127.200.0." + (Math.abs(UUID.randomUUID().hashCode()) % 200 + 10);
+        HttpClient httpClient = HttpClient.create()
+                .bindAddress(() -> new InetSocketAddress(pinnedIp, 0));
+        WebClient client = WebClient.builder()
+                .baseUrl("http://127.0.0.1:" + port)
+                .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .build();
 
         for (int i = 1; i <= 10; i++) {
-            ResponseEntity<String> resp = restTemplate.exchange("/actuator/info", HttpMethod.GET, entity, String.class);
+            ResponseEntity<Void> resp = client.get()
+                    .uri("/actuator/info")
+                    .exchangeToMono(r -> r.toBodilessEntity())
+                    .block();
+            assertThat(resp).isNotNull();
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(resp.getHeaders().getFirst("X-Rate-Limit-Remaining")).isEqualTo(String.valueOf(10 - i));
         }
 
         assertThat(redisTemplate.hasKey("rate_limit:ip:" + pinnedIp)).isTrue();
 
-        ResponseEntity<String> blocked = restTemplate.exchange("/actuator/info", HttpMethod.GET, entity, String.class);
+        ResponseEntity<Void> blocked = client.get()
+                .uri("/actuator/info")
+                .exchangeToMono(r -> r.toBodilessEntity())
+                .block();
+        assertThat(blocked).isNotNull();
         assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
         assertThat(blocked.getHeaders().getFirst("X-Rate-Limit-Retry-After-Seconds")).isNotBlank();
     }
