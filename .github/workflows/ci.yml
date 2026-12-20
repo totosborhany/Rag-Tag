@@ -180,7 +180,7 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RAG_HUB_BASE_URL: http://localhost:8080
+          RAG_HUB_BASE_URL: http://127.0.0.1:8080
         run: |
           if [ -n "$GEMINI_API_KEY" ]; then
             echo "GEMINI_API_KEY detected: running full black-box suite (98 tests)"

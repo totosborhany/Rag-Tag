@@ -17,6 +17,7 @@ import io
 import itertools
 import json
 import os
+import socket
 import uuid
 import zipfile
 from dataclasses import dataclass, field
@@ -36,7 +37,7 @@ def pytest_configure(config: pytest.Config) -> None:
         config.option.htmlpath = str(report_dir / "report.html")
 
 
-DEFAULT_BASE_URL = os.environ.get("RAG_HUB_BASE_URL", "http://localhost:8080")
+DEFAULT_BASE_URL = os.environ.get("RAG_HUB_BASE_URL", "http://127.0.0.1:8080")
 VALID_PASSWORD = "ValidPass1!"
 
 _ip_counter = itertools.count(1)
@@ -46,7 +47,16 @@ def next_test_ip() -> str:
     n = next(_ip_counter)
     octet3 = (n // 250) % 250 + 1
     octet4 = (n % 250) + 1
-    return f"10.42.{octet3}.{octet4}"
+    return f"127.42.{octet3}.{octet4}"
+
+
+def _can_bind_ip(ip: str) -> bool:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind((ip, 0))
+        return True
+    except OSError:
+        return False
 
 
 def unique_user_payload(password: str = VALID_PASSWORD) -> dict[str, str]:
@@ -74,17 +84,39 @@ class SseResult:
 
 
 class RagHubClient:
-    """Black-box HTTP/SSE client with explicit cookie and X-Forwarded-For management."""
+    """Black-box HTTP/SSE client with explicit cookie and source-IP management."""
 
     def __init__(self, base_url: str = DEFAULT_BASE_URL, forwarded_ip: str | None = None, timeout: float = 30.0):
         self.base_url = base_url.rstrip("/")
-        self.forwarded_ip = forwarded_ip
-        self._client = httpx.Client(base_url=self.base_url, timeout=timeout)
+        self._timeout = timeout
+        self._forwarded_ip: str | None = None
+        self._client: httpx.Client | None = None
         self.cookies: dict[str, str] = {}
         self.cookie_attributes: dict[str, dict[str, Any]] = {}
+        self.set_source_ip(forwarded_ip)
+
+    @property
+    def forwarded_ip(self) -> str | None:
+        return self._forwarded_ip
+
+    @forwarded_ip.setter
+    def forwarded_ip(self, value: str | None) -> None:
+        self.set_source_ip(value)
+
+    def set_source_ip(self, ip: str | None) -> None:
+        if self._client is not None:
+            self._client.close()
+        self._forwarded_ip = ip
+        target_url = self.base_url
+        transport: httpx.HTTPTransport | None = None
+        if ip and ip.startswith("127.") and _can_bind_ip(ip):
+            target_url = target_url.replace("://localhost", "://127.0.0.1")
+            transport = httpx.HTTPTransport(local_address=ip)
+        self._client = httpx.Client(base_url=target_url, timeout=self._timeout, transport=transport)
 
     def close(self) -> None:
-        self._client.close()
+        if self._client is not None:
+            self._client.close()
 
     def _build_headers(self, extra_headers: dict[str, str] | None = None) -> dict[str, str]:
         headers: dict[str, str] = {}
@@ -309,7 +341,8 @@ def registered_user(make_client):
     user_info = resp.json()["user"]
     yield c, payload, user_info
 
-    # Best-effort cleanup (re-login if logged out, ignore if already deleted)
+    # Best-effort cleanup (rotate source IP so teardown is never blocked by rate limits)
+    c.set_source_ip(next_test_ip())
     if "accessToken" not in c.cookies:
         c.post("/api/v1/auth/login", json={"email": payload["email"], "password": payload["password"]})
     if "accessToken" in c.cookies:

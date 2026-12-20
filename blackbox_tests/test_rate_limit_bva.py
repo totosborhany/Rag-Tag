@@ -20,7 +20,7 @@ def test_ip_rate_limit_boundary_10_allowed_11th_returns_429(make_client):
     - Requests 1..10 from the same IP succeed (X-Rate-Limit-Remaining: 9..0).
     - Request 11 (boundary + 1) returns 429 Too Many Requests.
     """
-    pinned_ip = f"198.51.100.{uuid.uuid4().int % 200 + 10}"
+    pinned_ip = f"127.200.0.{uuid.uuid4().int % 200 + 10}"
     client = make_client(forwarded_ip=pinned_ip)
 
     for attempt in range(1, 11):
