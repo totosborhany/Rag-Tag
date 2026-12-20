@@ -24,13 +24,13 @@ def test_ip_rate_limit_boundary_10_allowed_11th_returns_429(make_client):
     client = make_client(forwarded_ip=pinned_ip)
 
     for attempt in range(1, 11):
-        resp = client.get("/actuator/health")
+        resp = client.get("/actuator/info")
         assert resp.status_code == 200, f"Request #{attempt} unexpectedly failed: {resp.status_code}"
         remaining = resp.headers.get("X-Rate-Limit-Remaining")
         assert remaining == str(10 - attempt), f"Expected remaining={10 - attempt}, got {remaining}"
 
     # 11th request exceeds capacity -> 429
-    blocked = client.get("/actuator/health")
+    blocked = client.get("/actuator/info")
     assert blocked.status_code == 429
     assert "X-Rate-Limit-Retry-After-Seconds" in blocked.headers
 
