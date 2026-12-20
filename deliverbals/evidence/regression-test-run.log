@@ -3,9 +3,9 @@ Daemon will be stopped at the end of the build
 > Task :clean
 
 > Task :compileJava
-Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java uses or overrides a deprecated API.
+Note: <project-root>/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java uses unchecked or unsafe operations.
+Note: <project-root>/src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
 > Task :processResources
@@ -32,6 +32,8 @@ AuthController - register / login / refresh / logout / forgot / reset > POST /fo
 
 AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > reset with blank new password -> 400 (defensive check behind @Valid) PASSED
 
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > reset with null new password -> 400 (defensive check behind @Valid) PASSED
+
 AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > empty JSON body -> 400 PASSED
 
 AuthController - register / login / refresh / logout / forgot / reset > POST /logout (Req 4) > no principal -> 401 PASSED
@@ -55,6 +57,54 @@ AuthController - register / login / refresh / logout / forgot / reset > POST /re
 AuthController - register / login / refresh / logout / forgot / reset > POST /register (Req 1) > success -> 201, user DTO, both cookies issued, refresh token persisted in Redis PASSED
 
 AuthController - register / login / refresh / logout / forgot / reset > POST /register (Req 1) > password != confirmPassword -> 400, user never created PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > DELETE /cache - manual cache clear (Req 22) > -> 204 and clears only the caller's cached answers PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > DELETE /cache - manual cache clear (Req 22) > PgVector failure during clear propagates (no silent 204) PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > POST /{id}/messages - SSE chat stream (Req 19) > ChatService is not called for a non-UUID principal PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > POST /{id}/messages - SSE chat stream (Req 19) > an in-stream SSE error event (e.g. upstream 502) is relayed as-is PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > POST /{id}/messages - SSE chat stream (Req 19) > relays sources -> delta -> delta in order and completes; prompt + ids passed to ChatService PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > POST /{id}/messages - SSE chat stream (Req 19) > client disconnect cancels the upstream ChatService stream PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > POST /{id}/messages - SSE chat stream (Req 19) > an error signal (quota reached -> 400, rate limited -> 429) propagates unchanged PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > DELETE /{cid}/messages/{mid} (Req 18) > USER message -> 204, service called with (userId, conversationId, messageId) PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > DELETE /{cid}/messages/{mid} (Req 18) > ASSISTANT message -> service 403 propagates PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > populated cursor is forwarded, and nextCursor / hasNext come back unchanged PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > BVA - out-of-range limit -> service 400 propagates > limit = 0 PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > BVA - out-of-range limit -> service 400 propagates > limit = 101 PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > BVA - valid limits and a null cursor are passed through unchanged > limit = 1 PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > BVA - valid limits and a null cursor are passed through unchanged > limit = 5 PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > GET /{id}/messages - cursor pagination (Req 17) > BVA - valid limits and a null cursor are passed through unchanged > limit = 100 PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > GET list -> 200 with conversations, currentPage, totalItems, totalPages, pageSize PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > POST for a deleted user -> service 404 propagates PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > DELETE (owned) -> 204 with no body, service called with (userId, conversationId) PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > principal that is not a UUID -> IllegalArgumentException, service never called PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > DELETE (another user's) -> 404 propagates PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > GET list with no conversations -> 200 with an empty list and zero totals PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > GET by id (another user's or missing) -> 404 propagates (ownership isolation) PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > POST -> 201 with the created DTO, title and principal's userId passed to the service PASSED
+
+ConversationController - CRUD, cursor paging, message deletion, SSE chat & cache clear > Conversation CRUD (Req 15, 16) > GET by id (owned) -> 200 with the DTO PASSED
 
 ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > DELETE /api/v1/conversations/{cid}/messages/{mid} returns 204 for USER message PASSED
 
@@ -471,6 +521,16 @@ ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22
 
 ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Manual Cache Clear & Rate-Limiter Fallback (Req 22, 24) > deleteMycachedAnswers deletes only this user's CACHE vectors in PgVector PASSED
 
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21) > client cancel on cache-hit stream after 'sources' -> 'delta' is never delivered PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21) > non-ApiException failure (Redis history read down) -> generic 'Stream interrupted' SSE error, nothing persisted PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21) > malformed JSON, empty-content, missing-content and usage:null chunks are skipped; valid deltas still stream PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21) > cache hit whose metadata lacks 'answer'/'sources' -> defaults to empty sources and empty delta PASSED
+
+ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21) > client cancel on cache-miss stream after 'sources' -> no assistant reply, quota or cache write PASSED
+
 ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss + Real HTTP SSE Streaming & Upstream Failure (Req 19, 21) > streams sources -> delta chunks -> completion, updates quota, trims Redis history, saves assistant & semantic cache PASSED
 
 ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Cache Miss + Real HTTP SSE Streaming & Upstream Failure (Req 19, 21) > upstream LLM error (5xx -> 502) emits sources followed by SSE error event PASSED
@@ -697,9 +757,9 @@ UserService - view / update / change password / cascading delete > findMe (Req 6
 
 UserService - view / update / change password / cascading delete > findMe (Req 6) > unknown user -> 404 PASSED
 
-CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [1] accessToken=a; Path=/api/v1/; Max-Age=900; Expires=Sun, 20 Dec 2026 07:26:59 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [1] accessToken=a; Path=/api/v1/; Max-Age=900; Expires=Sun, 20 Dec 2026 09:27:55 GMT; Secure; HttpOnly; SameSite=Strict PASSED
 
-CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [2] refreshToken=r; Path=/api/v1/auth/refresh; Max-Age=604800; Expires=Sun, 27 Dec 2026 07:11:59 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [2] refreshToken=r; Path=/api/v1/auth/refresh; Max-Age=604800; Expires=Sun, 27 Dec 2026 09:12:55 GMT; Secure; HttpOnly; SameSite=Strict PASSED
 
 CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [3] accessToken=; Path=/api/v1/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Strict PASSED
 
@@ -726,6 +786,8 @@ ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cle
 ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > deleted after a successful ingestion PASSED
 
 ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > deleted when the vector store / embedding API fails, and the error propagates PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > a temp file that is already gone is tolerated (no delete attempted, no error) PASSED
 
 ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > PDF with a blank page (e.g. scanned image, no text layer) PASSED
 
@@ -768,26 +830,28 @@ RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis with an unknow
 
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > saves semantic cache Document with exact metadata keys (userId, type=CACHE, answer, sources, id, conversationId) PASSED
 
+SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > null userId / message id -> Document rejects null metadata values; error is swallowed and nothing is cached PASSED
+
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > safely defaults null optional fields (answer, sources, conversationId) without throwing PASSED
 
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > catches and logs VectorStore exceptions without propagating out of async cache save PASSED
 
-2026-12-20T09:12:06.875+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-20T09:12:06.877+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2026-12-20T09:12:06.885+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
-2026-12-20T09:12:08.915+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-20T09:12:08.916+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
-2026-12-20T09:12:08.919+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
-2026-12-20T09:12:10.936+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-20T09:12:10.936+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
-2026-12-20T09:12:10.940+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
-2026-12-20T09:12:10.941+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-20T09:12:10.941+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
-2026-12-20T09:12:10.943+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+2026-12-20T11:13:03.863+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T11:13:03.877+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-20T11:13:03.892+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-20T11:13:05.976+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T11:13:05.978+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-20T11:13:05.990+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-20T11:13:08.042+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T11:13:08.044+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-20T11:13:08.053+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+2026-12-20T11:13:08.055+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T11:13:08.056+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-12-20T11:13:08.059+02:00  INFO 43233 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
 
 > Task :jacocoTestReport
 
-[Incubating] Problems report is available at: file:///home/totos_aboelshuur/programming/rag-hub/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file://<project-root>/build/reports/problems/problems-report.html
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -795,6 +859,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 20s
+BUILD SUCCESSFUL in 1m 23s
 7 actionable tasks: 7 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html

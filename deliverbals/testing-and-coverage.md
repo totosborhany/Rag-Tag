@@ -4,21 +4,21 @@
 
 ## 1. Automated Test Levels, Commands & Actual Execution Results
 
-All **25** test classes remain in `src/test/java/dev/totos/rag_hub/` (see also [../TESTING.md](../TESTING.md) for Modules 1–3 details). Full post-fix run executed via `./gradlew clean test jacocoTestReport --no-daemon` against JDK 21 and Docker Testcontainers (`pgvector/pgvector:pg16`, `redis:7-alpine`):
+All **26** test classes remain in `src/test/java/dev/totos/rag_hub/` (see also [../TESTING.md](../TESTING.md) for Modules 1–3 details). Full post-fix run executed via `./gradlew clean test jacocoTestReport --no-daemon` against JDK 21 and Docker Testcontainers (`pgvector/pgvector:pg16`, `redis:7-alpine`):
 
 | Test Level / Gradle Task | Tag Filter | Test Classes | Executed | Passed | Failed | Skipped |
 |---|---|---:|---:|---:|---:|---:|
-| **Full Suite (`./gradlew clean test jacocoTestReport`)** | excludes `known-defect` | **25** | **376** | **376** | 0 | 0 |
-| Unit (`./gradlew unitTest`) | `unit` (minus `known-defect`) | 20 | **330** | **330** | 0 | 0 |
+| **Full Suite (`./gradlew clean test jacocoTestReport`)** | excludes `known-defect` | **26** | **408** | **408** | 0 | 0 |
+| Unit (`./gradlew unitTest`) | `unit` (minus `known-defect`) | 21 | **362** | **362** | 0 | 0 |
 | Repository (`./gradlew repositoryTest`) | `repository` | 1 | **15** | **15** | 0 | 0 |
 | WebMvc Slice (`./gradlew webMvcTest`) | `webmvc` | 1 | **19** | **19** | 0 | 0 |
 | Integration (`./gradlew integrationTest`) | `integration` | 3 | **12** | **12** | 0 | 0 |
 | Defect Tracking (`./gradlew defectTest`) | `known-defect` | 0 | **0** *(all 6 fixed & promoted)* | 0 | 0 | 0 |
 
-**Arithmetic verification:** `330 + 15 + 19 + 12 = 376` tests. Full raw execution log: [evidence/regression-test-run.log](evidence/regression-test-run.log).
+**Arithmetic verification:** `362 + 15 + 19 + 12 = 408` tests. Full raw execution log: [evidence/regression-test-run.log](evidence/regression-test-run.log).
 
-### Test Classes by Level (25 Classes, 376 Tests)
-- **Unit (`@Tag("unit")`, 20 classes, 330 tests):** `AuthControllerTest` (19), `DocumentControllerTest` (15), `UserControllerTest` (8), `AuthRequestValidationTest` (55), `ChatRequestValidationTest` (11), `UserRequestValidationTest` (21), `JwtAuthenticationFilterTest` (21), `IpRateLimitingFilterTest` (4), `GlobalExceptionHandlerTest` (9), `AuthServiceTest` (16), `ChatServiceTest` (10 — Reactor `StepVerifier` + embedded HTTP SSE server), `ConversationServiceTest` (24), `DocumentServiceTest` (25), `JwtServiceTest` (21), `TokenUsageLimitQuotaTest` (12 — Reactor `StepVerifier`), `UserServiceTest` (23), `CookieUtilsTest` (8), `ProcessSingleFileUtilTest` (15 — real Tika), `RedisUtilTest` (10), `SaveToCacheUtilTest` (3).
+### Test Classes by Level (26 Classes, 408 Tests)
+- **Unit (`@Tag("unit")`, 21 classes, 362 tests):** `AuthControllerTest` (20), `ConversationControllerTest` (24 — incl. SSE chat endpoint via `StepVerifier`), `DocumentControllerTest` (15), `UserControllerTest` (8), `AuthRequestValidationTest` (55), `ChatRequestValidationTest` (11), `UserRequestValidationTest` (21), `JwtAuthenticationFilterTest` (21), `IpRateLimitingFilterTest` (4), `GlobalExceptionHandlerTest` (9), `AuthServiceTest` (16), `ChatServiceTest` (15 — Reactor `StepVerifier` + embedded HTTP SSE server), `ConversationServiceTest` (24), `DocumentServiceTest` (25), `JwtServiceTest` (21), `TokenUsageLimitQuotaTest` (12 — Reactor `StepVerifier`), `UserServiceTest` (23), `CookieUtilsTest` (8), `ProcessSingleFileUtilTest` (16 — real Tika), `RedisUtilTest` (10), `SaveToCacheUtilTest` (4).
 - **Repository (`@Tag("repository")`, 1 class, 15 tests):** `ConversationAndChatMessageRepositoryTest` (`@DataJpaTest` + PostgreSQL 16).
 - **WebMvc Slice (`@Tag("webmvc")`, 1 class, 19 tests):** `ConversationControllerWebMvcTest` (`@WebMvcTest` + Spring Security).
 - **Integration (`@Tag("integration")`, 3 classes, 12 tests):** `ConversationManagementIntegrationTest` (7, PostgreSQL + PgVector + Redis), `RateLimitingAndErrorHandlingIntegrationTest` (4, real Redis Bucket4j + Resilience4j + PgVector `/cache` + `GlobalExceptionHandler`), `RagHubApplicationTests` (1).
@@ -33,6 +33,7 @@ Key repository commits (from `git log`):
 - `a9c7979` (`2026-12-20`, `Mazen7atem`): Added 234 unit tests for Modules 1–3 plus 6 failing `@Tag("known-defect")` tests (**RED** phase for D1–D6).
 - `2e80873`, `cbc79a3`, `2456f39` (`2026-12-20`, `totosborhany`): Added 4-layer Module 4 test suite, `SharedTestContainers`, Testcontainers `1.21.4`.
 - *Current working tree (uncommitted):* Completed the **Red → Green → Regression** cycle for D1–D6, added Modules 5 & 6 test suites (53 tests across 7 classes), standardized Gradle tasks/JaCoCo, and verified **376/376** passing.
+- *Unit gap closure:* Added `ConversationControllerTest` (24) plus 8 branch-gap tests in `ChatServiceTest`, `AuthControllerTest`, `SaveToCacheUtilTest` and `ProcessSingleFileUtilTest`, bringing the suite to **408/408** passing.
 
 ---
 
@@ -78,17 +79,18 @@ Raw CSV files: [evidence/jacoco-initial.csv](evidence/jacoco-initial.csv) (pre-f
 ### Overall Summary
 | Metric | Initial (Pre-Fix) | Final (All 6 Modules) | Change |
 |---|---:|---:|---:|
-| **Instructions** | 3,309 / 4,661 (**70.99%**) | 4,423 / 4,704 (**94.03%**) | +1,114 (**+23.04%**) |
-| **Branches** | 134 / 192 (**69.79%**) | 176 / 194 (**90.72%**) | +42 (**+20.93%**) |
-| **Lines** | 750 / 1,028 (**72.96%**) | 975 / 1,041 (**93.66%**) | +225 (**+20.70%**) |
-| **Methods** | 209 / 267 (**78.28%**) | 242 / 267 (**90.64%**) | +33 (**+12.36%**) |
+| **Instructions** | 3,309 / 4,661 (**70.99%**) | 4,485 / 4,704 (**95.34%**) | +1,176 (**+24.35%**) |
+| **Branches** | 134 / 192 (**69.79%**) | 183 / 194 (**94.33%**) | +49 (**+24.54%**) |
+| **Lines** | 750 / 1,028 (**72.96%**) | 983 / 1,041 (**94.43%**) | +233 (**+21.47%**) |
+| **Methods** | 209 / 267 (**78.28%**) | 248 / 267 (**92.88%**) | +39 (**+14.61%**) |
 
 ### Per-Module Final Coverage Highlights
 - **100% line coverage** across all core services, utilities, filters, handlers, and controllers:
   - Module 1: `AuthController` (`49/49`), `authService` (`37/37`), `JwtService` (`38/38`), `CookieUtils` (`29/29`), `RedisUtil` (`15/15`), `JwtAuthenticationFilter` (`26/26`), `DelegatingAuthenticationEntryPoint` (`5/5`).
   - Module 2: `UserController` (`28/28`), `UserService` (`44/44`, `34/34` branches).
-  - Module 3: `DocumentController` (`42/42`), `DocumentService` (`50/50`, `18/18` branches), `ProcessSingleFileUtil` (`27/27`).
-  - Module 4: `ConversationService` (`91/91` incl. both `TransactionSynchronization` callbacks, `20/20` branches).
-  - Module 5: `TokenUsageLimitQuota` (`23/23`, `10/10` branches), `SaveToCacheUtil` (`18/18`), `ChatRequest` (`1/1`), `ChatService` (`165/168` = **`98.2%`**).
+  - Module 3: `DocumentController` (`42/42`), `DocumentService` (`50/50`, `18/18` branches), `ProcessSingleFileUtil` (`27/27`, `8/8` branches).
+  - Module 4: `ConversationService` (`91/91` incl. both `TransactionSynchronization` callbacks, `20/20` branches), `ConversationController` (`37/37`).
+  - Module 5: `TokenUsageLimitQuota` (`23/23`, `10/10` branches), `SaveToCacheUtil` (`18/18`, `10/10` branches), `ChatRequest` (`1/1`), `ChatService` (`168/168`, `23/26` branches — the 3 missed branches are unreachable: `context == null` after `Collectors.joining`, `historyList == null` after `collectList()`, and `text != null` after `mapNotNull`).
   - Module 6: `IpRateLimitingFilter` (`22/22`, `2/2` branches), `RateLimitHandler` (`7/7`), `GlobalExceptionHandler` (`44/44`, `2/2` branches).
-- **Remaining Uncovered Lines (~6.3%):** `GeminiEmbeddingConfig.GeminiEmbeddingModel` (live Gemini REST call, stubbed in tests), `EmailService` (SMTP sender, `1/11`), `ConversationController#sendChatMessage` SSE wrapper (`5` lines), and unused entity getters/setters.
+- **Remaining Uncovered Lines (~5.6%):** `GeminiEmbeddingConfig.GeminiEmbeddingModel` (live Gemini REST call, stubbed in tests), `EmailService` (SMTP sender, `1/11`), and unused entity getters/setters.
+- **Known limitation:** the semantic-cache similarity boundary (`0.929` vs `0.93`) is only verified as the configured `SearchRequest` threshold; mocked unit tests cannot exercise real vector similarity.

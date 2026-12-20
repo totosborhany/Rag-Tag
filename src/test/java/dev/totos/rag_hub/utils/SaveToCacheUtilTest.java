@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @Tag("unit")
 @ExtendWith(MockitoExtension.class)
@@ -85,6 +86,15 @@ class SaveToCacheUtilTest {
                 .containsEntry("answer", "")
                 .containsEntry("sources", List.of())
                 .containsEntry("conversationId", "");
+    }
+
+    @Test
+    @DisplayName("null userId / message id -> Document rejects null metadata values; error is swallowed and nothing is cached")
+    void saveToCache_nullUserIdAndId_isSwallowed() {
+        assertThatCode(() -> saveToCacheUtil.saveToChach("Q", null, "A", List.of("doc.pdf"), null, "cid-1"))
+                .doesNotThrowAnyException();
+
+        verifyNoInteractions(vectorStore);
     }
 
     @Test

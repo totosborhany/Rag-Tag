@@ -432,6 +432,156 @@ class ChatServiceTest {
     }
 
     @Nested
+    @DisplayName("Stream Robustness: Malformed Chunks, Internal Errors & Client Cancel (Req 19, 21)")
+    class StreamRobustnessTests {
+
+        /** Serves the given raw SSE body from the stub LLM endpoint. */
+        private void serveLlmStream(String sseBody) {
+            mockLlmServer.createContext("/chat/completions", exchange -> {
+                byte[] bytes = sseBody.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(bytes);
+                }
+            });
+            mockLlmServer.start();
+        }
+
+        private void stubCacheMissWithOneChunk() {
+            Document chunk = new Document("Doc content", Map.of("fileName", "doc.pdf", "type", "NORMAL"));
+            when(vectorStore.similaritySearch(any(SearchRequest.class)))
+                    .thenReturn(List.of())
+                    .thenReturn(List.of(chunk));
+            when(tokenUsageLimitQuota.surpasedTokenUsageLimitQuota(userId)).thenReturn(Mono.just(false));
+            when(conversationRepository.findByIdAndUserId(conversationId, userId))
+                    .thenReturn(Optional.of(conversation));
+            when(chatMessageRepository.save(any(ChatMessage.class))).thenAnswer(inv -> {
+                ChatMessage m = inv.getArgument(0);
+                if (m.getId() == null) {
+                    m.setId(UUID.randomUUID());
+                }
+                return m;
+            });
+        }
+
+        @Test
+        @DisplayName("malformed JSON, empty-content, missing-content and usage:null chunks are skipped; valid deltas still stream")
+        void malformedAndEmptyChunks_areSkipped() {
+            serveLlmStream(
+                    "data: this-is-not-json\n\n" +                                         // parse failure -> dropped
+                    "data: {\"choices\":[{\"delta\":{\"content\":\"\"}}]}\n\n" +           // empty text -> dropped
+                    "data: {\"choices\":[{\"delta\":{}}],\"usage\":null}\n\n" +           // no content, usage null -> dropped
+                    "data: {\"choices\":[{\"delta\":{\"content\":\"Only valid part\"}}]}\n\n" + // no usage node
+                    "data: [DONE]\n\n");
+            stubCacheMissWithOneChunk();
+            when(listOps.range(redisKey, 0, -1)).thenReturn(Flux.empty());
+            when(tokenUsageLimitQuota.updateTokenUsageLimitQuota(userId, 0L)).thenReturn(Mono.just(0L));
+            stubRedisHistoryWriteSuccess();
+
+            StepVerifier.create(chatService.processIntialMessage(userId, "Q", conversationId))
+                    .assertNext(sse -> assertThat(sse.event()).isEqualTo("sources"))
+                    .assertNext(sse -> {
+                        assertThat(sse.event()).isEqualTo("delta");
+                        assertThat(sse.data()).isEqualTo("Only valid part");
+                    })
+                    .verifyComplete();
+
+            // No usage block was ever received -> quota charged with 0 tokens, answer built from valid chunk only
+            verify(tokenUsageLimitQuota).updateTokenUsageLimitQuota(userId, 0L);
+            verify(listOps).rightPush(redisKey, "Assistant: Only valid part");
+            verify(saveToCacheUtil).saveToChach(eq("Q"), eq(userId), eq("Only valid part"),
+                    eq(List.of("doc.pdf")), anyString(), eq(conversationId.toString()));
+        }
+
+        @Test
+        @DisplayName("non-ApiException failure (Redis history read down) -> generic 'Stream interrupted' SSE error, nothing persisted")
+        void internalError_emitsGenericErrorEvent() {
+            stubCacheMissWithOneChunk();
+            when(listOps.range(redisKey, 0, -1)).thenReturn(Flux.error(new RuntimeException("Redis connection refused")));
+
+            StepVerifier.create(chatService.processIntialMessage(userId, "Q", conversationId))
+                    .assertNext(sse -> {
+                        assertThat(sse.event()).isEqualTo("error");
+                        // internal details must not leak to the client
+                        assertThat(sse.data()).isEqualTo("Stream interrupted due to an internal error.");
+                    })
+                    .verifyComplete();
+
+            verifyNoInteractions(saveToCacheUtil);
+            verify(tokenUsageLimitQuota, times(0)).updateTokenUsageLimitQuota(any(), anyLong());
+            verify(chatMessageRepository, times(1)).save(any(ChatMessage.class)); // only the USER message
+        }
+
+        @Test
+        @DisplayName("client cancel on cache-miss stream after 'sources' -> no assistant reply, quota or cache write")
+        void cacheMiss_clientCancel_stopsFinalization() {
+            serveLlmStream(
+                    "data: {\"choices\":[{\"delta\":{\"content\":\"partial\"}}]}\n\n" +
+                    "data: [DONE]\n\n");
+            stubCacheMissWithOneChunk();
+            when(listOps.range(redisKey, 0, -1)).thenReturn(Flux.empty());
+
+            // request only 1 element so the cancel deterministically lands right after 'sources'
+            StepVerifier.create(chatService.processIntialMessage(userId, "Q", conversationId), 1)
+                    .assertNext(sse -> assertThat(sse.event()).isEqualTo("sources"))
+                    .thenCancel()
+                    .verify();
+
+            verifyNoInteractions(saveToCacheUtil);
+            verify(tokenUsageLimitQuota, times(0)).updateTokenUsageLimitQuota(any(), anyLong());
+            verify(chatMessageRepository, times(1)).save(any(ChatMessage.class));
+        }
+
+        @Test
+        @DisplayName("client cancel on cache-hit stream after 'sources' -> 'delta' is never delivered")
+        void cacheHit_clientCancel() {
+            Document cachedDoc = new Document("Q", Map.of("answer", "A", "sources", List.of("a.pdf")));
+            when(tokenUsageLimitQuota.surpasedTokenUsageLimitQuota(userId)).thenReturn(Mono.just(false));
+            when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(cachedDoc));
+            when(conversationRepository.findByIdAndUserId(conversationId, userId))
+                    .thenReturn(Optional.of(conversation));
+            when(chatMessageRepository.save(any(ChatMessage.class))).thenAnswer(inv -> {
+                ChatMessage m = inv.getArgument(0);
+                m.setId(UUID.randomUUID());
+                return m;
+            });
+            stubRedisHistoryWriteSuccess();
+
+            StepVerifier.create(chatService.processIntialMessage(userId, "Q", conversationId), 1)
+                    .assertNext(sse -> assertThat(sse.event()).isEqualTo("sources"))
+                    .thenCancel()
+                    .verify();
+
+            verify(tokenUsageLimitQuota, times(0)).updateTokenUsageLimitQuota(any(), anyLong());
+        }
+
+        @Test
+        @DisplayName("cache hit whose metadata lacks 'answer'/'sources' -> defaults to empty sources and empty delta")
+        void cacheHit_missingMetadata_defaults() {
+            Document cachedDoc = new Document("Q", Map.of("type", "CACHE"));
+            when(tokenUsageLimitQuota.surpasedTokenUsageLimitQuota(userId)).thenReturn(Mono.just(false));
+            when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(cachedDoc));
+            when(conversationRepository.findByIdAndUserId(conversationId, userId))
+                    .thenReturn(Optional.of(conversation));
+            when(chatMessageRepository.save(any(ChatMessage.class))).thenAnswer(inv -> {
+                ChatMessage m = inv.getArgument(0);
+                m.setId(UUID.randomUUID());
+                return m;
+            });
+            stubRedisHistoryWriteSuccess();
+
+            StepVerifier.create(chatService.processIntialMessage(userId, "Q", conversationId))
+                    .assertNext(sse -> assertThat(sse.data()).isEqualTo(List.of()))
+                    .assertNext(sse -> {
+                        assertThat(sse.event()).isEqualTo("delta");
+                        assertThat(sse.data()).isEqualTo("");
+                    })
+                    .verifyComplete();
+        }
+    }
+
+    @Nested
     @DisplayName("Manual Cache Clear & Rate-Limiter Fallback (Req 22, 24)")
     class CacheClearAndFallbackTests {
 

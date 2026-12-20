@@ -304,6 +304,19 @@ class ProcessSingleFileUtilTest {
         }
 
         @Test
+        @DisplayName("a temp file that is already gone is tolerated (no delete attempted, no error)")
+        void tempFileAlreadyDeleted() throws Exception {
+            File source = txtFile(SENTENCE);
+            File alreadyGone = tempDir.resolve("vanished.tmp").toFile();
+
+            CompletableFuture<Document> future =
+                    util.processSingleFile(upload("notes.txt", TXT, source), userId, new FileSystemResource(source), alreadyGone);
+
+            assertThat(future.join().getFileName()).isEqualTo("notes.txt");
+            assertThat(alreadyGone).doesNotExist();
+        }
+
+        @Test
         @DisplayName("a null temp-file reference is tolerated")
         void nullTempFile() throws Exception {
             File f = txtFile(SENTENCE);
