@@ -72,7 +72,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **R-05** | Reliability | Timestamp-only cursor pagination dropping co-timestamped boundary rows (D10) | Medium | Medium | Deterministic test timestamps; logged D10 for `(createdAt DESC, id DESC)` tie-breaker | **Open** |
 | **R-06** | Portability | Host Tesseract without `eng` tessdata breaking Tika blank-PDF tests (ENV-1) | Medium | Medium | Test-only `tika-config.xml` excluding `TesseractOCRParser` | **Mitigated** |
 | **R-07** | Infrastructure | Docker Engine 29+ rejecting Testcontainers 1.19.x API v1.32 | High | Medium | Pinned `testcontainers.version = "1.21.4"` in `build.gradle` | **Closed** |
-| **R-08** | Scope / Schedule | Performance benchmarks, remote CI execution evidence, static analysis plugins, and teammate reflections remain incomplete | Medium | Medium | Tracked explicitly as `PENDING` across deliverables | **Open** |
+| **R-08** | Scope / Schedule | Performance benchmarks, static analysis plugins, and teammate reflections remain incomplete (remote CI evidence completed) | Medium | Medium | Tracked explicitly as `PENDING` across deliverables | **Open** |
 
 ---
 

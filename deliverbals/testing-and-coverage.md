@@ -32,8 +32,8 @@ Key repository commits (from `git log`):
 - `4e10dbd` (`2026-12-19`, `totosborhany`): Added SUT documentation PDF, proposal, architecture diagram, Docker setup, and initial `JwtAuthenticationFilterTest`.
 - `a9c7979` (`2026-12-20`, `Mazen7atem`): Added 234 unit tests for Modules 1–3 plus 6 failing `@Tag("known-defect")` tests (**RED** phase for D1–D6).
 - `2e80873`, `cbc79a3`, `2456f39` (`2026-12-20`, `totosborhany`): Added 4-layer Module 4 test suite, `SharedTestContainers`, Testcontainers `1.21.4`.
-- *Current working tree (uncommitted):* Completed the **Red → Green → Regression** cycle for D1–D6, added Modules 5 & 6 test suites (53 tests across 7 classes), standardized Gradle tasks/JaCoCo, and verified **376/376** passing.
-- *Unit gap closure:* Added `ConversationControllerTest` (24) plus 8 branch-gap tests in `ChatServiceTest`, `AuthControllerTest`, `SaveToCacheUtilTest` and `ProcessSingleFileUtilTest`, bringing the suite to **408/408** passing.
+- `9cdfe43`, `701d549` (`2026-12-20`, `totosborhany`): Completed the **Red → Green → Regression** cycle for D1–D6, added Modules 5 & 6 test suites (53 tests across 7 classes), standardized Gradle tasks/JaCoCo, added the CI workflow, and verified **376/376** passing.
+- `05307e3`, `e72e03d` (`2026-12-20`, `Mazen7atem`, PR #3): Unit gap closure. Added `ConversationControllerTest` (24) plus 8 branch-gap tests in `ChatServiceTest`, `AuthControllerTest`, `SaveToCacheUtilTest` and `ProcessSingleFileUtilTest`, bringing the suite to **408/408** passing.
 
 ---
 
