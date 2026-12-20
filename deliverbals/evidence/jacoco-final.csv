@@ -6,10 +6,10 @@ rag-hub,dev.totos.rag_hub.entity,ChatMessage,15,42,0,0,4,17,4,10,4,10
 rag-hub,dev.totos.rag_hub.entity,DocumentStatus,0,21,0,0,0,4,0,1,0,1
 rag-hub,dev.totos.rag_hub.entity,Conversation,22,49,0,0,7,16,4,9,4,9
 rag-hub,dev.totos.rag_hub.utils,CookieUtils,0,65,0,0,0,29,0,5,0,5
-rag-hub,dev.totos.rag_hub.utils,SaveToCacheUtil,80,10,10,0,14,4,6,2,1,2
+rag-hub,dev.totos.rag_hub.utils,SaveToCacheUtil,2,88,2,8,0,18,2,6,0,3
 rag-hub,dev.totos.rag_hub.utils,ProcessSingleFileUtil,0,121,1,7,0,27,1,6,0,3
 rag-hub,dev.totos.rag_hub.utils,RedisUtil,0,68,0,4,0,15,0,8,0,6
-rag-hub,dev.totos.rag_hub.exception,GlobalExceptionHandler,73,120,1,1,16,28,5,10,4,10
+rag-hub,dev.totos.rag_hub.exception,GlobalExceptionHandler,0,193,0,2,0,44,0,15,0,14
 rag-hub,dev.totos.rag_hub.exception,ApiException,0,10,0,0,0,4,0,2,0,2
 rag-hub,dev.totos.rag_hub,RagHubApplication,5,6,0,0,2,3,1,2,1,2
 rag-hub,dev.totos.rag_hub.records,ChatResponse,9,0,0,0,1,0,1,0,1,0
@@ -21,15 +21,15 @@ rag-hub,dev.totos.rag_hub.records,UserPasswordRecord,0,12,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,cursorPageResponse,0,12,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,UserUpdateRecord,0,9,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,CreateConversationRequest,0,6,0,0,0,1,0,1,0,1
-rag-hub,dev.totos.rag_hub.records,ChatRequest,6,0,0,0,1,0,1,0,1,0
+rag-hub,dev.totos.rag_hub.records,ChatRequest,0,6,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,LoginRequest,0,9,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,ChatMessageDto,0,15,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.records,ErrorResponse,0,24,0,0,0,2,0,2,0,2
 rag-hub,dev.totos.rag_hub.records,RegisterRequest,0,15,0,0,0,1,0,1,0,1
 rag-hub,dev.totos.rag_hub.service,authService,0,172,0,6,0,37,0,12,0,9
 rag-hub,dev.totos.rag_hub.service,DocumentService,0,235,0,18,0,50,0,18,0,9
-rag-hub,dev.totos.rag_hub.service,TokenUsageLimitQuota,95,10,10,0,19,4,10,2,5,2
-rag-hub,dev.totos.rag_hub.service,ChatService,791,35,26,0,156,12,35,2,22,2
+rag-hub,dev.totos.rag_hub.service,TokenUsageLimitQuota,0,105,0,10,0,23,0,12,0,7
+rag-hub,dev.totos.rag_hub.service,ChatService,20,806,6,20,3,165,8,29,2,22
 rag-hub,dev.totos.rag_hub.service,ConversationService.new TransactionSynchronization() {...},0,74,0,2,0,14,0,3,0,2
 rag-hub,dev.totos.rag_hub.service,ConversationService.new TransactionSynchronization() {...},0,47,0,0,0,10,0,2,0,2
 rag-hub,dev.totos.rag_hub.service,EmailService,29,3,0,0,10,1,1,1,1,1
@@ -44,11 +44,11 @@ rag-hub,dev.totos.rag_hub.config,RateLimiterConfig,0,28,0,0,0,9,0,3,0,3
 rag-hub,dev.totos.rag_hub.config,AiWbClient,0,27,0,0,0,6,0,2,0,2
 rag-hub,dev.totos.rag_hub.config,GeminiEmbeddingConfig,0,9,0,0,0,2,0,2,0,2
 rag-hub,dev.totos.rag_hub.config,OpenApiConfig,0,23,0,0,0,7,0,2,0,2
-rag-hub,dev.totos.rag_hub.controllers,ConversationController,51,117,0,0,8,29,5,7,5,7
+rag-hub,dev.totos.rag_hub.controllers,ConversationController,40,128,0,0,5,32,4,8,4,8
 rag-hub,dev.totos.rag_hub.controllers,DocumentController,0,193,0,8,0,42,0,10,0,6
 rag-hub,dev.totos.rag_hub.controllers,AuthController,0,271,1,19,0,49,1,17,0,8
 rag-hub,dev.totos.rag_hub.controllers,UserController,0,132,0,4,0,28,0,7,0,5
 rag-hub,dev.totos.rag_hub.security,DelegatingAuthenticationEntryPoint,0,15,0,0,0,5,0,2,0,2
 rag-hub,dev.totos.rag_hub.security,JwtAuthenticationFilter,0,146,0,10,0,26,0,10,0,5
-rag-hub,dev.totos.rag_hub.security,RateLimitHandler,25,6,0,0,4,3,1,1,1,1
-rag-hub,dev.totos.rag_hub.security,IpRateLimitingFilter,12,58,1,1,2,20,1,4,0,4
+rag-hub,dev.totos.rag_hub.security,RateLimitHandler,0,31,0,0,0,7,0,2,0,2
+rag-hub,dev.totos.rag_hub.security,IpRateLimitingFilter,0,70,0,2,0,22,0,5,0,4

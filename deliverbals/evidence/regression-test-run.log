@@ -1,13 +1,471 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-> Task :compileJava UP-TO-DATE
-> Task :processResources UP-TO-DATE
-> Task :classes UP-TO-DATE
+> Task :clean
+
+> Task :compileJava
+Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/RateLimiterConfig.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/totos_aboelshuur/programming/rag-hub/src/main/java/dev/totos/rag_hub/config/GeminiEmbeddingConfig.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
 > Task :compileTestJava
-> Task :processTestResources UP-TO-DATE
+> Task :processTestResources
 > Task :testClasses
 
 > Task :test
+
+RagHubApplicationTests > contextLoads() PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > reset -> delegates token + both passwords to the service, 200 PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > missing / blank email -> 400 > email = [null] PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > missing / blank email -> 400 > email = [] PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > missing / blank email -> 400 > email = [   ] PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > missing / blank email -> 400 > email = [	] PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > any email -> same generic 200 message (does not reveal whether the account exists) PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > reset with blank new password -> 400 (defensive check behind @Valid) PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /forgot-password and /reset-password (Req 5) > empty JSON body -> 400 PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /logout (Req 4) > no principal -> 401 PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /logout (Req 4) > authenticated -> refresh token revoked in Redis and both cookies cleared (Max-Age=0) PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /refresh (Req 3) > valid token -> 200, NEW pair issued and the stored refresh token replaced (rotation) PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /refresh (Req 3) > validly signed but not the token stored in Redis (reused / revoked) -> 401, no rotation PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /refresh (Req 3) > expired / bad-signature token -> 401, Redis never consulted PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /refresh (Req 3) > missing cookie -> 401 PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /login (Req 2) > bad credentials -> 401 propagated, no cookies issued PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /login (Req 2) > success -> 200, user DTO, both cookies issued, refresh token persisted in Redis PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /register (Req 1) > duplicate email or username -> 409 CONFLICT, user never created PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /register (Req 1) > success -> 201, user DTO, both cookies issued, refresh token persisted in Redis PASSED
+
+AuthController - register / login / refresh / logout / forgot / reset > POST /register (Req 1) > password != confirmPassword -> 400, user never created PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > DELETE /api/v1/conversations/{cid}/messages/{mid} returns 204 for USER message PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages uses default limit=5 and null cursor PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > DELETE /api/v1/conversations/{cid}/messages/{mid} returns 403 for ASSISTANT message PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages returns 400 for out-of-range limits (0, 101) > [1] invalidLimit=0 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages returns 400 for out-of-range limits (0, 101) > [2] invalidLimit=101 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages binds ISO-8601 cursor and rejects malformed cursor PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages accepts valid boundary limits (1, 5, 100) > [1] limit=1 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages accepts valid boundary limits (1, 5, 100) > [2] limit=5 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > GET /api/v1/conversations/{id}/messages accepts valid boundary limits (1, 5, 100) > [3] limit=100 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Cursor Pagination & Message Deletion Endpoints > DELETE /api/v1/conversations/{cid}/messages/{mid} returns 404 for unowned or nonexistent message PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > POST /api/v1/conversations rejects blank title with 400 validation map PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > POST /api/v1/conversations rejects missing title and malformed JSON with 400 PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > GET /api/v1/conversations uses default pagination and returns expected wrapper structure PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > GET /api/v1/conversations/{id} with invalid UUID returns 404 per GlobalExceptionHandler PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > DELETE /api/v1/conversations/{id} returns 204 for owner and 404 for another user PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > POST /api/v1/conversations creates conversation and returns 201 with DTO PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Conversation CRUD Endpoints > GET /api/v1/conversations/{id} returns 200 for owner and 404 for another user or missing ID PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Authentication & Security Enforcement > expired JWT cookie returns 401 Unauthorized PASSED
+
+ConversationController WebMvc Slice Tests (@WebMvcTest + Spring Security) > Authentication & Security Enforcement > unauthenticated requests to all conversation and message endpoints return 401 JSON PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > DELETE /documents/{id} -> 204 No Content, delegated with the caller's user id (Req 14) PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > GET /documents and /documents/{id} (Req 13) > paginated listing maps entities to DTOs and reports page metadata PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > GET /documents and /documents/{id} (Req 13) > empty page -> 200 with no documents PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > GET /documents and /documents/{id} (Req 13) > someone else's document -> 404 propagated (user isolation) PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > GET /documents and /documents/{id} (Req 13) > single owned document -> 200 with its DTO PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > Post-upload cache invalidation (Req 12) > failed ingestion -> cache NOT cleared PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > Post-upload cache invalidation (Req 12) > successful upload -> user's cached RAG answers cleared AFTER ingestion PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 0 files (empty list) rejected PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > null file list rejected PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 6+ files rejected before any processing > 6 files -> 400 PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 6+ files rejected before any processing > 10 files -> 400 PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 1..5 files accepted > 1 file(s) -> 201 PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 1..5 files accepted > 2 file(s) -> 201 PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 1..5 files accepted > 4 file(s) -> 201 PASSED
+
+DocumentController - upload limits, cache invalidation, listing & deletion > POST /documents - file-count boundaries (Req 10) > BVA - 1..5 files accepted > 5 file(s) -> 201 PASSED
+
+UserController - /api/v1/users/me endpoints > DELETE /me failing in the service -> cookies are NOT cleared PASSED
+
+UserController - /api/v1/users/me endpoints > PUT /me with a taken username -> 409 propagated PASSED
+
+UserController - /api/v1/users/me endpoints > GET /me -> 200 with id, username, email, createdAt (no password hash exposed) PASSED
+
+UserController - /api/v1/users/me endpoints > PUT /me with an empty payload (both fields null) -> 400, service never called PASSED
+
+UserController - /api/v1/users/me endpoints > DELETE /me -> 204, cascade delete invoked, both auth cookies cleared PASSED
+
+UserController - /api/v1/users/me endpoints > PUT /me/password -> delegates old/new/confirm to the service, 200 PASSED
+
+UserController - /api/v1/users/me endpoints > PUT /me -> 200 with the updated DTO PASSED
+
+UserController - /api/v1/users/me endpoints > GET /me for a deleted account -> service 404 propagated PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > RequestNotPermitted (Resilience4j) maps to 429 Too Many Requests with Retry-After: 60 PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > MaxUploadSizeExceededException maps to 413 Payload Too Large PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > AuthenticationException maps to 401 and unhandled Exception maps to generic 500 PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > ApiException maps to its HTTP status and structured ErrorResponse PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > CompletionException unwraps ApiException cause and falls back to 500 for unexpected causes PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > client disconnect exception is handled silently without throwing PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > MethodArgumentNotValidException maps to 400 with field error map PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > NoResourceFoundException and MethodArgumentTypeMismatchException return 404 PASSED
+
+GlobalExceptionHandler - Structured Error Responses (Req 24, 25) > HttpMessageNotReadableException maps to 400 Bad Request PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > End-to-end cursor pagination walkthrough verifies limits, hasNext, nextCursor, and exact DESC order PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > Destructive Flow 2: DELETE USER message cascades to paired ASSISTANT, cleans Redis list entries, and removes PgVector cache PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > Destructive Flow 2b: DELETE USER message without paired ASSISTANT reply succeeds and cleans up PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > Destructive Flow 3: DELETE ASSISTANT message returns 403 Forbidden and leaves PostgreSQL, Redis, and PgVector completely untouched PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > End-to-end CRUD and cross-user ownership isolation across User A and User B PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > Destructive Flow 1: DELETE conversation removes PostgreSQL messages, Redis history, and PgVector cache while preserving other conversations PASSED
+
+Conversation & Message Management Integration Tests (PostgreSQL + PgVector + Redis) > Transaction rollback prevents afterCommit Redis and PgVector cleanup from executing PASSED
+
+Rate Limiting, Cache Clear & Error Handling Integration Tests (Redis + PostgreSQL + PgVector) > Bucket4j per-IP rate limit allows 10 requests/min with decrementing header and rejects 11th with 429 while isolating other IPs PASSED
+
+Rate Limiting, Cache Clear & Error Handling Integration Tests (Redis + PostgreSQL + PgVector) > Resilience4j ragLlmLimiter permits 5 queries/60s and triggers 429 fallback on 6th query PASSED
+
+Rate Limiting, Cache Clear & Error Handling Integration Tests (Redis + PostgreSQL + PgVector) > DELETE /api/v1/conversations/cache clears only user's CACHE vectors in PgVector while keeping NORMAL document vectors PASSED
+
+Rate Limiting, Cache Clear & Error Handling Integration Tests (Redis + PostgreSQL + PgVector) > GlobalExceptionHandler returns structured 400 JSON for malformed JSON and validation field maps end-to-end PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > strong matching passwords -> no violations PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak confirm password -> violation PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [null] PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [] PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [Sh0rt!x] PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [alllower1!] PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [NoDigits!!] PASSED
+
+Auth request validation - EP & BVA > ResetPasswordRecord (Req 5) > weak / blank new password -> violation > newPassword = [NoSpecial11] PASSED
+
+Auth request validation - EP & BVA > LoginRequest (Req 2) > valid credentials shape -> no violations (strength is NOT re-checked at login) PASSED
+
+Auth request validation - EP & BVA > LoginRequest (Req 2) > blank email or password -> violation on that field > value = [null] PASSED
+
+Auth request validation - EP & BVA > LoginRequest (Req 2) > blank email or password -> violation on that field > value = [] PASSED
+
+Auth request validation - EP & BVA > LoginRequest (Req 2) > blank email or password -> violation on that field > value = [  ] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '@' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '#' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '$' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '%' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '^' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '&' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '+' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '=' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '!' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - every special character of the accepted set is valid > special char '_' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 2 -> valid = false PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 3 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 4 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 49 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 50 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - username length 3..50 > username length 51 -> valid = false PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6) > special char '*' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6) > special char '-' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6) > special char '.' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6) > special char '?' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > common special characters outside @#$%^&+=!_ satisfy the rule (regression for D6) > special char '~' PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - null / empty / blank username is rejected > username = [null] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - null / empty / blank username is rejected > username = [] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - null / empty / blank username is rejected > username = [   ] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - password length >= 8 (composition otherwise valid) > password length 7 -> valid = false PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - password length >= 8 (composition otherwise valid) > password length 8 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - password length >= 8 (composition otherwise valid) > password length 9 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > BVA - password length >= 8 (composition otherwise valid) > password length 64 -> valid = true PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > a fully valid request has no violations PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - each missing password character class is rejected > [1] "abcdefg1!" (missing uppercase) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - each missing password character class is rejected > [2] "ABCDEFG1!" (missing lowercase) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - each missing password character class is rejected > [3] "Abcdefgh!" (missing digit) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - each missing password character class is rejected > [4] "Abcdefgh1" (missing special character) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - each missing password character class is rejected > [5] "Abc 1!" (too short (6 chars)) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [null] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [plainaddress] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [no-at.example.com] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [a@b@c.com] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [@example.com] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > EP - missing or malformed email is rejected > email = [user@] PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > confirmPassword is validated independently (blank -> violation) PASSED
+
+Auth request validation - EP & BVA > RegisterRequest (Req 1) > mismatching but individually valid passwords pass bean validation (checked by the controller) PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 1 -> valid = true PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 2 -> valid = true PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 499 -> valid = true PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 500 -> valid = true PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 501 -> valid = false PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > BVA - prompt message length boundaries (1..500) > length 600 -> valid = false PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > EP - null, empty, or blank prompt is rejected > message = [null] PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > EP - null, empty, or blank prompt is rejected > message = [] PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > EP - null, empty, or blank prompt is rejected > message = [   ] PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > EP - null, empty, or blank prompt is rejected > message = [	
+] PASSED
+
+ChatRequest validation - EP & BVA (Req 19) > valid prompt produces no violations PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > BVA - new password minimum length 8 > length 7 -> valid = false PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > BVA - new password minimum length 8 > length 8 -> valid = true PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > three strong passwords -> valid PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [null] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [Sh0rt!x] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [nouppercase1!] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [NOLOWERCASE1!] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [NoDigits!!] PASSED
+
+User request validation - EP & BVA > UserPasswordRecord (Req 8) > each field rejects blank and weak values > value = [NoSpecial11] PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > BVA - username length 3..50 > username length 2 -> valid = false PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > BVA - username length 3..50 > username length 3 -> valid = true PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > BVA - username length 3..50 > username length 50 -> valid = true PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > BVA - username length 3..50 > username length 51 -> valid = false PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > both fields optional: an all-null payload passes bean validation (rejected by the controller) PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - empty email passes @Email (blank values are rejected by UserService instead) PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - malformed email rejected > email = [plainaddress] PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - malformed email rejected > email = [a@b@c.com] PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - malformed email rejected > email = [@example.com] PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - malformed email rejected > email = [user@] PASSED
+
+User request validation - EP & BVA > UserUpdateRecord (Req 7) > EP - blank username of length >= 3 passes @Size (rejected by UserService instead) PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Cursor Pagination Queries & Ordering > exact multiple page size returns exact limit on final page with no extra row PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Cursor Pagination Queries & Ordering > empty conversation, cursor before oldest message, and other user's access return empty PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Cursor Pagination Queries & Ordering > multi-page cursor traversal returns all messages in DESC order with no duplicates or gaps PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > persisting Conversation with null title violates NOT NULL constraint PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > deleting a User cascades deletion to their Conversations and ChatMessages PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > findByIdAndConversationIdAndUserId enforces message, conversation, and user match PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > USER and paired ASSISTANT messages link via parentMessageId PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > persisting ChatMessage with null role violates NOT NULL constraint PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > persisting ChatMessage with null content violates NOT NULL constraint PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > persisting ChatMessage with null conversation violates NOT NULL constraint PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > deleting a Conversation cascades deletion to its ChatMessages while preserving others PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Message Pairing, Ownership, Cascade & Referential Integrity > persisting Conversation with null user violates NOT NULL constraint PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Conversation CRUD & Ownership Queries > findByIdAndUserId and existsByIdAndUserId enforce strict user ownership PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Conversation CRUD & Ownership Queries > saves, retrieves, updates, and deletes conversation PASSED
+
+Conversation & ChatMessage Repository Tests (@DataJpaTest + PostgreSQL) > Conversation CRUD & Ownership Queries > findByUserId isolates conversations per user and honors DESC pagination PASSED
+
+IpRateLimitingFilter & RateLimitHandler - Bucket4j Per-IP Rate Limiting (Req 24) > allowed request sets X-Rate-Limit-Remaining header and continues filter chain PASSED
+
+IpRateLimitingFilter & RateLimitHandler - Bucket4j Per-IP Rate Limiting (Req 24) > 10th request (0 remaining tokens) is still allowed with X-Rate-Limit-Remaining: 0 PASSED
+
+IpRateLimitingFilter & RateLimitHandler - Bucket4j Per-IP Rate Limiting (Req 24) > 11th request (rejected probe) blocks chain and delegates retry seconds to RateLimitHandler PASSED
+
+IpRateLimitingFilter & RateLimitHandler - Bucket4j Per-IP Rate Limiting (Req 24) > RateLimitHandler sets X-Rate-Limit-Retry-After-Seconds header and resolves 429 ApiException PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > protected endpoints resolve ExpiredJwtException as BadCredentialsException > [1] path=/api/v1/auth/logout PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > protected endpoints resolve ExpiredJwtException as BadCredentialsException > [2] path=/api/v1/users/me PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > protected endpoints resolve ExpiredJwtException as BadCredentialsException > [3] path=/api/v1/conversations PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > protected endpoints resolve ExpiredJwtException as BadCredentialsException > [4] path=/api/v1/documents PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [1] path=/api/v1/auth/register PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [2] path=/api/v1/auth/login PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [3] path=/api/v1/auth/refresh PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [4] path=/api/v1/auth/forgot-password PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [5] path=/api/v1/auth/reset-password PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [6] path=/actuator/health PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [7] path=/actuator/info PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [8] path=/v3/api-docs/swagger-config PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [9] path=/swagger-ui/index.html PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > public endpoints bypass JWT filter even when an accessToken cookie is present > [10] path=/swagger-ui.html PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > only unrelated cookies -> token ignored PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > invalid / expired token -> anonymous, user id never extracted PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > no cookies -> anonymous, chain continues PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > valid accessToken cookie -> SecurityContext populated with principal = userId PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > entry point delegates authentication failures to MVC exception resolver PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > AuthenticationException becomes structured 401 JSON ErrorResponse PASSED
+
+JwtAuthenticationFilter - cookie-based authentication > JwtException while parsing -> delegated to resolver as BadCredentialsException PASSED
+
+authService - registration, login & password-reset lifecycle > BCrypt password encoder bean (SecurityConfig) > hash is a salted $2a$ BCrypt string that matches only the original password PASSED
+
+authService - registration, login & password-reset lifecycle > State transitions: reset token issued -> consumed / expired > a newer reset request does not break the older, still-valid token PASSED
+
+authService - registration, login & password-reset lifecycle > State transitions: reset token issued -> consumed / expired > ISSUED -> CONSUMED: first use succeeds, replaying the same token is rejected PASSED
+
+authService - registration, login & password-reset lifecycle > State transitions: reset token issued -> consumed / expired > ISSUED -> EXPIRED: once Redis evicts the key (15-min TTL) the token is rejected PASSED
+
+authService - registration, login & password-reset lifecycle > Reset password (Req 5) > unknown / expired token -> BadCredentialsException, nothing changes PASSED
+
+authService - registration, login & password-reset lifecycle > Reset password (Req 5) > valid token -> password re-hashed, reset token consumed, refresh token revoked PASSED
+
+authService - registration, login & password-reset lifecycle > Reset password (Req 5) > token pointing to a deleted user -> BadCredentialsException PASSED
+
+authService - registration, login & password-reset lifecycle > Reset password (Req 5) > new / confirm mismatch -> 400, token NOT consumed so the user can retry PASSED
+
+authService - registration, login & password-reset lifecycle > Forgot password (Req 5) > unknown email -> silently does nothing (no token, no e-mail) PASSED
+
+authService - registration, login & password-reset lifecycle > Forgot password (Req 5) > each request generates a new, unpredictable token PASSED
+
+authService - registration, login & password-reset lifecycle > Forgot password (Req 5) > known email -> UUID reset token stored in Redis and e-mailed inside the reset URL PASSED
+
+authService - registration, login & password-reset lifecycle > Login (Req 2) > unknown email -> 401 with the generic message PASSED
+
+authService - registration, login & password-reset lifecycle > Login (Req 2) > valid credentials return the user PASSED
+
+authService - registration, login & password-reset lifecycle > Login (Req 2) > wrong password -> 401 with the SAME generic message (no account enumeration) PASSED
+
+authService - registration, login & password-reset lifecycle > Registration (Req 1) > createUser stores the BCrypt hash, never the raw password PASSED
+
+authService - registration, login & password-reset lifecycle > Registration (Req 1) > checkUserExists delegates to the email-OR-username repository query PASSED
 
 ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Manual Cache Clear & Rate-Limiter Fallback (Req 22, 24) > processMessageFallback emits 429 Too Many Requests ApiException PASSED
 
@@ -29,8 +487,314 @@ ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22
 
 ChatService - Semantic Cache, SSE Streaming, History Trimming & Quota (Req 19-22, 24) > Semantic Cache Hit Path (Req 20) > cache hit (>= 0.93) emits sources -> delta without consuming quota, saves Q&A pair, and trims Redis to 10 items PASSED
 
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage for USER message without paired ASSISTANT deletes only USER message and cleans up PASSED
+
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage does not touch Redis or PgVector if transaction rolls back PASSED
+
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage for ASSISTANT message throws 403 Forbidden with zero DB/Redis/PgVector side effects PASSED
+
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage swallows vectorStore deletion exception inside afterCommit after Redis cleanup PASSED
+
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage throws 404 when message does not exist, belongs to another user, or another conversation PASSED
+
+ConversationService Unit Tests > Message Deletion: USER Cascade vs ASSISTANT Forbidden > deleteMessage for USER message deletes paired ASSISTANT reply and cleans Redis & PgVector after commit PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > limit = 1 with more messages returns 1 message, hasNext = true, and nextCursor set PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > empty conversation returns empty list with hasNext = false and nextCursor = null PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > getMessagesForConversation rejects out-of-range limits with 400 Bad Request > [1] invalidLimit=-10 PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > getMessagesForConversation rejects out-of-range limits with 400 Bad Request > [2] invalidLimit=-1 PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > getMessagesForConversation rejects out-of-range limits with 400 Bad Request > [3] invalidLimit=0 PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > getMessagesForConversation rejects out-of-range limits with 400 Bad Request > [4] invalidLimit=101 PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > getMessagesForConversation rejects out-of-range limits with 400 Bad Request > [5] invalidLimit=500 PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > limit = 5 with exact 5 messages returns all 5 with hasNext = false and nextCursor = null PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > limit = 100 (maximum valid limit) requests 101 rows and slices to 100 when more exist PASSED
+
+ConversationService Unit Tests > Cursor-Based Message Pagination > populated cursor delegates to createdAtBefore query and handles final partial page PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > deleteConversation deletes entity and cleans up Redis & PgVector only after commit PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > getConversationsForUser returns paginated DTOs for authenticated user PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > deleteConversation throws 404 for nonexistent or other user's conversation with no side effects PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > getConversationsForUser returns empty page when user has no conversations PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > createConversation persists conversation for existing user and returns DTO PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > getConversationForUser returns DTO for owner and throws 404 for another user or missing ID PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > deleteConversation does not run Redis or PgVector cleanup when transaction rolls back PASSED
+
+ConversationService Unit Tests > Conversation CRUD & Ownership Isolation > createConversation throws 404 when user does not exist PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Deletion with cascading vector removal (Req 14) > owned document -> embeddings filtered by userId AND fileName removed, then DB row deleted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Deletion with cascading vector removal (Req 14) > foreign / missing document -> 404 and NO embeddings or rows deleted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Listing & retrieval with user isolation (Req 13) > findMyDocuments returns the repository page for THIS user and the given Pageable PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Listing & retrieval with user isolation (Req 13) > another user's (or a missing) document -> 404, existence not revealed PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Listing & retrieval with user isolation (Req 13) > findMyDocument returns an owned document (queried by userId AND id) PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > each file is copied to a temp file with the right extension and handed to the processor PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > an empty (0-byte) supported file is rejected before any processing (regression for D3) PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > 5 files (upper bound) -> 5 processed, saved in one saveAll, returned in order PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > a batch with one invalid file is rejected BEFORE any file is embedded (regression for D4) PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > upload over 10 MB -> MaxUploadSizeExceededException mapped to 413 Payload Too Large PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > Ingestion flow (Req 10, 11) > unextractable file -> CompletionException wrapping the 422, nothing saved PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > null original filename -> 400 'Invalid file name' PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - valid classes (case-insensitive extension, multi-dot names) > report.pdf (application/pdf) accepted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - valid classes (case-insensitive extension, multi-dot names) > notes.txt (text/plain) accepted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - valid classes (case-insensitive extension, multi-dot names) > thesis.docx (application/vnd.openxmlformats-officedocument.wordprocessingml.document) accepted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - valid classes (case-insensitive extension, multi-dot names) > REPORT.PDF (application/pdf) accepted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - valid classes (case-insensitive extension, multi-dot names) > my.final.notes.TXT (text/plain) accepted PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > null MIME type -> 400 PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > virus.exe (application/pdf) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > report.pdf (application/octet-stream) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > image.png (image/png) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > legacy.doc (application/msword) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > archive.zip (application/zip) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > noextension (text/plain) rejected PASSED
+
+DocumentService - validation, ingestion, listing, isolation & deletion > File type validation - extension AND MIME type (Req 10) > EP - invalid classes -> 400, nothing processed or saved > trailingdot. (text/plain) rejected PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > a secret shorter than 256 bits is refused by the HMAC key builder PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > a forged token for another user (signed with a foreign key) is rejected PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > ACTIVE -> ROTATED: the new token is accepted and the old one is rejected (reuse detection) PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > NONE -> ACTIVE: a freshly issued & stored token is accepted PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > two refresh tokens issued for the same user in the same second differ (regression for D2) PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > ACTIVE -> EXPIRED: a token past its exp claim is rejected even if still stored in Redis PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > State transitions: active -> rotated -> revoked / expired > ACTIVE -> REVOKED: after logout the token is rejected although its signature is still valid PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > expiration claim is ~7 days after issue time PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > an access token cannot be used as a refresh token PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > validateRefreshTokenWithRedis: true only when the token equals the stored one PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > save / delete delegate to RedisUtil with the right key type PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > generated token validates with the refresh secret and carries the user id PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > validateRefreshTokenWithRedis: false when nothing is stored (revoked / TTL expired) PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Refresh token > validateRefreshTokenWithRedis: null token or null user id short-circuit to false PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > extracting the user id from an invalid token throws a JwtException PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > tampered payload / signature is rejected PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > expiration claim is ~15 minutes after issue time PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > malformed, empty and null strings are rejected without throwing PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > a refresh token cannot be used as an access token (different secrets) PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > generated token is a valid 3-part JWT whose subject is the user id PASSED
+
+JwtService - token generation, validation & refresh-token lifecycle > Access token > expired access token is rejected PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > deleteUserLimitToken > null userId emits IllegalArgumentException PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > deleteUserLimitToken > deletes USER:USAGE:<userId> key in Redis PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > updateTokenUsageLimitQuota & 30-day TTL > first usage sets 30-day TTL when key is newly created (newTotal == tokens) PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > updateTokenUsageLimitQuota & 30-day TTL > null userId emits IllegalArgumentException PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > updateTokenUsageLimitQuota & 30-day TTL > subsequent usage increments without resetting 30-day TTL PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > absent Redis key defaults to false PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > null userId short-circuits to false without touching Redis PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > BVA - quota threshold at 1,000,000 tokens > usage = 0 -> surpassed = false PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > BVA - quota threshold at 1,000,000 tokens > usage = 500000 -> surpassed = false PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > BVA - quota threshold at 1,000,000 tokens > usage = 999999 -> surpassed = false PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > BVA - quota threshold at 1,000,000 tokens > usage = 1000000 -> surpassed = true PASSED
+
+TokenUsageLimitQuota - Monthly Quota Boundaries & Redis TTL (Req 23) > surpasedTokenUsageLimitQuota (BVA around 1,000,000) > BVA - quota threshold at 1,000,000 tokens > usage = 1000001 -> surpassed = true PASSED
+
+UserService - view / update / change password / cascading delete > updateUser on a non-existent account -> ApiException, nothing saved PASSED
+
+UserService - view / update / change password / cascading delete > deleteMe - cascading deletion (Req 9) > existing user -> DB row, documents, vector embeddings and refresh token all removed PASSED
+
+UserService - view / update / change password / cascading delete > deleteMe - cascading deletion (Req 9) > unknown / already deleted user -> 404 and nothing is deleted PASSED
+
+UserService - view / update / change password / cascading delete > updateUserPassword (Req 8) > correct old password + matching new -> re-hashed, saved, refresh token invalidated PASSED
+
+UserService - view / update / change password / cascading delete > updateUserPassword (Req 8) > wrong current password -> 400, password and session untouched PASSED
+
+UserService - view / update / change password / cascading delete > updateUserPassword (Req 8) > new != confirm -> 400, password and session untouched PASSED
+
+UserService - view / update / change password / cascading delete > updateUserPassword (Req 8) > unknown user -> ApiException PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > only email supplied -> username untouched, no username conflict check PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank username -> 400 > username = [] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank username -> 400 > username = [ ] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank username -> 400 > username = [   ] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank email -> 400 > email = [] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank email -> 400 > email = [ ] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank email -> 400 > email = [   ] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > blank email -> 400 > email = [	] PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > new free email and username -> both updated and saved PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > re-submitting the CURRENT email / username is not treated as a conflict PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > only username supplied -> email untouched PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > conflict on username leaves the (valid) email change unapplied - update is atomic PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > username already used by another account -> 409, nothing saved PASSED
+
+UserService - view / update / change password / cascading delete > updateUser (Req 7) > email already used by another account -> 409, nothing saved PASSED
+
+UserService - view / update / change password / cascading delete > findMe (Req 6) > existing user is returned PASSED
+
+UserService - view / update / change password / cascading delete > findMe (Req 6) > unknown user -> 404 PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [1] accessToken=a; Path=/api/v1/; Max-Age=900; Expires=Sun, 20 Dec 2026 07:26:59 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [2] refreshToken=r; Path=/api/v1/auth/refresh; Max-Age=604800; Expires=Sun, 27 Dec 2026 07:11:59 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [3] accessToken=; Path=/api/v1/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > every auth cookie is HttpOnly, Secure and SameSite=Strict > [4] refreshToken=; Path=/api/v1/auth/refresh; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Strict PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > clear cookies: same names, empty value, Max-Age=0 PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > clear cookies use the same Path as the cookies they delete (regression for D1) PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > access cookie: name, value, /api/v1/ path, 15-minute max-age PASSED
+
+CookieUtils - HttpOnly / Secure / SameSite=Strict auth cookies > refresh cookie: name, value, scoped to /api/v1/auth/refresh, 7-day max-age PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > every chunk is tagged with userId, fileName and type=NORMAL (user isolation & cache separation) PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > a ~4,400-token text is split into several <=500-token chunks (regression for D5) PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > long text is fully preserved in what is embedded; chunksCount matches the embedded list PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > deleted when the owning user no longer exists (400) - and nothing is embedded PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > a null temp-file reference is tolerated PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > deleted after a successful ingestion PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Temp-file cleanup (finally block) > deleted when the vector store / embedding API fails, and the error propagates PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > PDF with a blank page (e.g. scanned image, no text layer) PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > .txt that is whitespace-only > content = [ ] PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > .txt that is whitespace-only > content = [   ] PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > .txt that is whitespace-only > content = [
+
+	  
+] PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Unextractable content -> 422 (Req 11) > 0-byte file: Tika refuses it (ZeroByteFileException) - DocumentService must filter these out first PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Successful ingestion of each supported format > .pdf -> text extracted by Tika (PDFBox) and embedded PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Successful ingestion of each supported format > .txt -> chunks embedded, Document entity describes the upload PASSED
+
+ProcessSingleFileUtil - Tika parsing, chunking, metadata tagging & temp-file cleanup > Successful ingestion of each supported format > .docx -> text extracted by Tika (POI) and embedded PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > reset token lookup returns the owning user id (or null when absent / expired) PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > refresh token stored under refreshToken:<userId> with a 7-day TTL PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis(refreshToken) removes refreshToken:<userId> (case-insensitive type) > type = "refreshToken" PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis(refreshToken) removes refreshToken:<userId> (case-insensitive type) > type = "REFRESHTOKEN" PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis(refreshToken) removes refreshToken:<userId> (case-insensitive type) > type = "refreshtoken" PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > reset token stored under resetToken:<token> -> userId with a 15-minute TTL PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis(resetToken) removes resetToken:<token> > type = "resetToken" PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis(resetToken) removes resetToken:<token> > type = "RESETTOKEN" PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > refresh token read back from refreshToken:<userId> PASSED
+
+RedisUtil - refresh & reset token keys and TTLs > deleteFromRedis with an unknown type deletes nothing PASSED
+
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > saves semantic cache Document with exact metadata keys (userId, type=CACHE, answer, sources, id, conversationId) PASSED
 
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > safely defaults null optional fields (answer, sources, conversationId) without throwing PASSED
 
 SaveToCacheUtil - Semantic Cache Persistence & Metadata (Req 20, 21) > catches and logs VectorStore exceptions without propagating out of async cache save PASSED
+
+2026-12-20T09:12:06.875+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T09:12:06.877+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-20T09:12:06.885+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-20T09:12:08.915+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T09:12:08.916+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-20T09:12:08.919+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-20T09:12:10.936+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T09:12:10.936+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-20T09:12:10.940+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+2026-12-20T09:12:10.941+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-20T09:12:10.941+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-12-20T09:12:10.943+02:00  INFO 201696 --- [rag-hub] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+
+> Task :jacocoTestReport
+
+[Incubating] Problems report is available at: file:///home/totos_aboelshuur/programming/rag-hub/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 20s
+7 actionable tasks: 7 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html

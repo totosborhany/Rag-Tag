@@ -11,7 +11,9 @@
 | **Upload file count** (Req 10) | `null`, `0`, **`1`**, `2`, `4`, **`5`**, `6`, `10` | `1..5` -> `201`; `null`, `0`, `>=6` -> `400` | `DocumentControllerTest` | **Passed** |
 | **Upload file type & size** (Req 10, 11) | Valid `.pdf`/`.txt`/`.docx` (case-insensitive) vs mismatched ext/MIME (`.exe`, `.png`, `.doc`, `.zip`, `octet-stream`, no ext), `0`-byte file (D3), blank txt/pdf (`422`), `>10 MB` (`413`) | Only non-empty supported ext+MIME with extractable text accepted | `DocumentServiceTest`, `ProcessSingleFileUtilTest` | **Passed** |
 | **Cursor pagination `limit`** (Req 17) | `-10`, `-1`, `0`, **`1`**, `5` (default), **`100`**, `101`, `500` | `1..100` -> `200` (fetches `limit+1` for `hasNext`); `<1` or `>100` -> `400` | `ConversationServiceTest`, `ConversationControllerWebMvcTest`, `ConversationManagementIntegrationTest` | **Passed** |
-| **Chat prompt / Cache / Quota / Rate limits** (Req 19, 20, 23, 24) | Prompt `0, 1, 500, 501`; similarity `0.929 vs 0.93`; quota `999,999 vs 1,000,000`; IP `10 vs 11`; LLM `5 vs 6` | Boundary accept/reject (`400`/`429`) | *Not yet implemented* | **PENDING** |
+| **Chat prompt length** (Req 19) | `null`, `""`, `"   "`, len **`1`**, `2`, `499`, **`500`**, `501`, `600` | `1..500` non-blank valid; blank or `>500` rejected | `ChatRequestValidationTest` | **Passed** |
+| **Semantic cache & quota** (Req 20, 23) | Similarity threshold `0.93`; quota `0`, `500,000`, `999,999`, **`1,000,000`**, `1,000,001`; absent key | Cache hit skips quota; `<1,000,000` allowed, `>=1,000,000` rejected (`400`) | `ChatServiceTest`, `TokenUsageLimitQuotaTest` | **Passed** |
+| **Rate limiters** (Req 24) | Bucket4j IP: 1st–10th (`remaining 9..0`) vs 11th (`429`); Resilience4j LLM: 1st–5th vs 6th (`429`) | Exact limit allowed; next request returns `429` with retry header; other IPs isolated | `IpRateLimitingFilterTest`, `RateLimitingAndErrorHandlingIntegrationTest` | **Passed** |
 
 ---
 
@@ -74,7 +76,7 @@ stateDiagram-v2
 
 ## 4. Executed Test Cases Summary
 
-All **323** executed tests passed in [evidence/regression-test-run.log](evidence/regression-test-run.log).
+All **376** executed tests passed in [evidence/regression-test-run.log](evidence/regression-test-run.log).
 
 | Test ID | Req. | Technique | Test Class (Count) | Inputs / Scenarios | Expected Result | Actual Result | Status |
 |---|---|---|---|---|---|---|---|
@@ -95,7 +97,12 @@ All **323** executed tests passed in [evidence/regression-test-run.log](evidence
 | **TC-15** | 15–18 | Real SQL (`@DataJpaTest`) | `ConversationAndChatMessageRepositoryTest` (15) | CRUD, User A/B isolation, cascades, 5 `NOT NULL` tests, 7-msg DESC cursor traversal | Zero duplicates/gaps; strict PostgreSQL constraints | 15/15 passed | **PASSED** |
 | **TC-16** | 15–18, 25 | `@WebMvcTest` | `ConversationControllerWebMvcTest` (19) | 401 unauth (6 routes), 400 validation, limits 0/1/5/100/101, 403/404 | Exact HTTP codes, JSON schemas, cookie auth | 19/19 passed | **PASSED** |
 | **TC-17** | 15–18, 25 | `@SpringBootTest` E2E | `ConversationManagementIntegrationTest` (7) + `RagHubApplicationTests` (1) | User A/B isolation, 7-msg pagination, DELETE conv/USER/ASSISTANT + rollback across PostgreSQL, PgVector & Redis | All 3 real stores verified; rollback leaves stores intact | 8/8 passed | **PASSED** |
-| **TC-18** | 19–24 | Reactive / Limits | *Not implemented* | SSE RAG chat, semantic cache, quota, Bucket4j/Resilience4j `429` | Verify Modules 5–6 | Not executed | **PENDING** |
+| **TC-18** | 19 | EP & BVA | `ChatRequestValidationTest` (11) | Prompt `null`/`""`/blank, lengths `1, 2, 499, 500, 501, 600` | `1..500` non-blank pass; others rejected | 11/11 passed | **PASSED** |
+| **TC-19** | 19–22, 24 | Reactor `StepVerifier` + HTTP SSE | `ChatServiceTest` (10) | Cache hit (`0.93`, no quota), miss + SSE streaming + usage + Redis 10-item trim, empty context `404`, upstream `502` SSE error, cache clear, `429` fallback | Exact SSE event order & store updates | 10/10 passed | **PASSED** |
+| **TC-20** | 23 | Reactor `StepVerifier` BVA | `TokenUsageLimitQuotaTest` (12) | Usage `0, 500k, 999,999, 1,000,000, 1,000,001`, absent key, 30-day TTL on first write only, delete | Exact quota boundary & TTL behavior | 12/12 passed | **PASSED** |
+| **TC-21** | 20, 21 | White-box | `SaveToCacheUtilTest` (3) | Full metadata save, null optional defaults, VectorStore error handling | Exact metadata keys; exceptions caught | 3/3 passed | **PASSED** |
+| **TC-22** | 24, 25 | White-box | `IpRateLimitingFilterTest` (4) + `GlobalExceptionHandlerTest` (9) | Bucket4j allowed/0-remaining/rejected, `RateLimitHandler` `429`, all `GlobalExceptionHandler` branches (`400`/`401`/`403`/`404`/`413`/`422`/`429`/`500`) | Structured JSON & headers on all error paths | 13/13 passed | **PASSED** |
+| **TC-23** | 22, 24, 25 | `@SpringBootTest` E2E | `RateLimitingAndErrorHandlingIntegrationTest` (4) | Real Redis Bucket4j 10/min + IP isolation, real Resilience4j 5/60s `429`, real PgVector `/cache` clear, malformed JSON & validation maps | All real limits & handlers enforced end-to-end | 4/4 passed | **PASSED** |
 
 ---
 
@@ -112,5 +119,8 @@ All **323** executed tests passed in [evidence/regression-test-run.log](evidence
 | **Req 9** | `UserControllerTest`, `UserServiceTest`, `CookieUtilsTest` | `ConversationAndChatMessageRepositoryTest` (User cascade) | PENDING | PENDING | D1 (Closed) | Covered (Unit + Repo) |
 | **Req 10–14** | `DocumentControllerTest`, `DocumentServiceTest`, `ProcessSingleFileUtilTest` (Real Tika) | — | PENDING | PENDING | D3, D4, D5 (Closed); ENV-1 | Covered (Unit + Real Tika) |
 | **Req 15–18** | `ConversationServiceTest` | `ConversationAndChatMessageRepositoryTest` | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest` | D7–D13 (Open) | **Covered (All 4 Layers)** |
-| **Req 19–24** | PENDING | — | PENDING | PENDING | — | **PENDING** |
-| **Req 25** | `JwtAuthenticationFilterTest` | — | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest`, `RagHubApplicationTests` | D13 (Open) | Partial (Filter + M4) |
+| **Req 19–21** | `ChatRequestValidationTest`, `ChatServiceTest` (HTTP SSE + `StepVerifier`), `SaveToCacheUtilTest` | — | — | — | — | **Covered (Unit + HTTP SSE)** |
+| **Req 22** | `ChatServiceTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real PgVector) | — | **Covered (Unit + Integration)** |
+| **Req 23** | `TokenUsageLimitQuotaTest` (`StepVerifier`), `ChatServiceTest` | — | — | — | — | **Covered (Unit BVA)** |
+| **Req 24** | `IpRateLimitingFilterTest`, `GlobalExceptionHandlerTest`, `ChatServiceTest` | — | — | `RateLimitingAndErrorHandlingIntegrationTest` (Real Redis + Resilience4j) | — | **Covered (Unit + Integration)** |
+| **Req 25** | `JwtAuthenticationFilterTest`, `GlobalExceptionHandlerTest` | — | `ConversationControllerWebMvcTest` | `ConversationManagementIntegrationTest`, `RateLimitingAndErrorHandlingIntegrationTest`, `RagHubApplicationTests` | D13 (Open) | **Covered (All Layers)** |

@@ -279,11 +279,11 @@ Requires **JDK 21** (and a running **Docker** daemon for Testcontainers reposito
 
 | Command | Scope |
 |---|---|
-| `./gradlew test` | Runs the complete non-defect suite across all test levels (323 tests, excludes `known-defect`) |
-| `./gradlew unitTest` | Runs isolated JUnit 5 + Mockito unit tests (`@Tag("unit")`, 281 tests) and generates JaCoCo report |
+| `./gradlew test` | Runs the complete non-defect suite across all test levels (376 tests across 25 classes, excludes `known-defect`) |
+| `./gradlew unitTest` | Runs isolated JUnit 5 + Mockito + `StepVerifier` unit tests (`@Tag("unit")`, 330 tests) and generates JaCoCo report |
 | `./gradlew repositoryTest` | Runs `@DataJpaTest` repository tests against PostgreSQL Testcontainer (`@Tag("repository")`, 15 tests) |
 | `./gradlew webMvcTest` | Runs `@WebMvcTest` controller + Spring Security slice tests (`@Tag("webmvc")`, 19 tests) |
-| `./gradlew integrationTest` | Runs `@SpringBootTest` end-to-end integration tests with PostgreSQL/PgVector & Redis (`@Tag("integration")`, 8 tests) |
+| `./gradlew integrationTest` | Runs `@SpringBootTest` end-to-end integration tests with PostgreSQL/PgVector & Redis (`@Tag("integration")`, 12 tests) |
 | `./gradlew defectTest` | Runs tests explicitly tagged `@Tag("known-defect")` (`ignoreFailures = true`) |
 | `./gradlew test jacocoTestReport` | Runs full suite and writes aggregated JaCoCo HTML/XML/CSV coverage reports to `build/reports/jacoco/test/` |
 
@@ -293,9 +293,9 @@ Requires **JDK 21** (and a running **Docker** daemon for Testcontainers reposito
 
 | Student Name | Student ID | Verified Contributions |
 |---|---|---|
-| **Ahmed Abdelrahman** | `320230152` | RAG Hub backend implementation, SUT documentation, Module 4 (Conversation & Message Management) 4-layer test suite (Unit, `@DataJpaTest`, `@WebMvcTest`, `@SpringBootTest` Integration), Testcontainers & Gradle/JaCoCo infrastructure, D1–D6 defect fixes & regression verification, `deliverbals/` organization |
-| **Mazen Hatem** | `320230207` | Modules 1–3 unit test suite (234 tests across Auth, User Profile, Document Ingestion + real Tika parsing), EP/BVA & state-transition design, discovery of defects D1–D6 (`TESTING.md`), initial JaCoCo/Gradle unit task setup, `SecurityConfig` compile fix |
-| **Amr Mahmoud** | `320230204` | *(Pending commits / individual reflection — Modules 5–6, performance benchmarks, and CI execution evidence tracked in `deliverbals/`)* |
+| **Ahmed Abdelrahman** | `320230152` | RAG Hub backend implementation, SUT documentation, **Modules 4, 5 & 6** test suites (Conversation & Message Management 4-layer suite; RAG Chat SSE, Semantic Cache & Quota `StepVerifier` suite; Bucket4j/Resilience4j Rate Limiting & `GlobalExceptionHandler` unit + integration suites), Testcontainers & Gradle/JaCoCo infrastructure, D1–D6 defect fixes & regression verification, `deliverbals/` organization |
+| **Mazen Hatem** | `320230207` | **Modules 1–3** unit test suite (234 tests across Auth, User Profile, Document Ingestion + real Tika parsing), EP/BVA & state-transition design, discovery of defects D1–D6 (`TESTING.md`), initial JaCoCo/Gradle unit task setup, `SecurityConfig` compile fix |
+| **Amr Mahmoud** | `320230204` | *(Pending commits / individual reflection — performance benchmarks & remaining artifacts tracked in `deliverbals/`)* |
 
 ---
 

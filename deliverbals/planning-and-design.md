@@ -51,13 +51,13 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **16** | Conv | Delete owned conversation removing DB messages, Redis chat history, and PgVector cache | **Full 4-layer coverage** |
 | **17** | Conv | Cursor-based message pagination with limit `1..100` | **Full 4-layer coverage** |
 | **18** | Conv | Delete owned `USER` message (cascade `ASSISTANT` + Redis + PgVector); forbid `ASSISTANT` delete (`403`) | **Full 4-layer coverage** |
-| **19** | RAG | Send prompt (1–500 chars) in owned conversation; stream SSE (`sources` then `delta`) | **PENDING** |
-| **20** | RAG | Check PgVector semantic cache (threshold `0.93`) before LLM without consuming quota | **PENDING** |
-| **21** | RAG | Cache miss retrieves top-4 chunks + last 10 Redis messages, streams LLM, saves Q&A/Redis/cache | **PENDING** |
-| **22** | RAG | Manually clear user's cached RAG answers | **PENDING** |
-| **23** | Quota | Monthly Redis token quota (`1,000,000` tokens, 30-day TTL); reject once reached | **PENDING** |
-| **24** | Limits | Per-IP Bucket4j (`10/min`) and Resilience4j LLM (`5/60s`) returning `429` | **PENDING** |
-| **25** | Security | JWT auth on all non-public routes; structured JSON error responses | **PARTIAL** (Filter + Module 4 covered) |
+| **19** | RAG | Send prompt (1–500 chars) in owned conversation; stream SSE (`sources` then `delta`) | **Unit + Validation covered** (`ChatRequestValidationTest`, `ChatServiceTest`) |
+| **20** | RAG | Check PgVector semantic cache (threshold `0.93`) before LLM without consuming quota | **Unit covered** (`ChatServiceTest`, `SaveToCacheUtilTest`) |
+| **21** | RAG | Cache miss retrieves top-4 chunks + last 10 Redis messages, streams LLM, saves Q&A/Redis/cache | **Unit + Embedded HTTP SSE covered** (`ChatServiceTest`) |
+| **22** | RAG | Manually clear user's cached RAG answers | **Unit + Integration covered** (`ChatServiceTest`, `RateLimitingAndErrorHandlingIntegrationTest`) |
+| **23** | Quota | Monthly Redis token quota (`1,000,000` tokens, 30-day TTL); reject once reached | **Unit (`StepVerifier`) covered** (`TokenUsageLimitQuotaTest`, `ChatServiceTest`) |
+| **24** | Limits | Per-IP Bucket4j (`10/min`) and Resilience4j LLM (`5/60s`) returning `429` | **Unit + Integration covered** (`IpRateLimitingFilterTest`, `RateLimitingAndErrorHandlingIntegrationTest`) |
+| **25** | Security | JWT auth on all non-public routes; structured JSON error responses | **Unit + WebMvc + Integration covered** (`JwtAuthenticationFilterTest`, `GlobalExceptionHandlerTest`, `ConversationControllerWebMvcTest`, Integration) |
 
 ---
 
@@ -72,7 +72,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **R-05** | Reliability | Timestamp-only cursor pagination dropping co-timestamped boundary rows (D10) | Medium | Medium | Deterministic test timestamps; logged D10 for `(createdAt DESC, id DESC)` tie-breaker | **Open** |
 | **R-06** | Portability | Host Tesseract without `eng` tessdata breaking Tika blank-PDF tests (ENV-1) | Medium | Medium | Test-only `tika-config.xml` excluding `TesseractOCRParser` | **Mitigated** |
 | **R-07** | Infrastructure | Docker Engine 29+ rejecting Testcontainers 1.19.x API v1.32 | High | Medium | Pinned `testcontainers.version = "1.21.4"` in `build.gradle` | **Closed** |
-| **R-08** | Scope / Schedule | Modules 5–6 tests, performance benchmarks, remote CI run, and teammate reflections incomplete | High | High | Tracked explicitly as `PENDING` across deliverables | **Open** |
+| **R-08** | Scope / Schedule | Performance benchmarks, remote CI execution evidence, static analysis plugins, and teammate reflections remain incomplete | Medium | Medium | Tracked explicitly as `PENDING` across deliverables | **Open** |
 
 ---
 
@@ -82,7 +82,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 - **Open Production Findings (D7–D13):** `Conversation.getUserId()` infinite recursion (`D7`), wrong Lettuce `@Param` import in repositories (`D8`), `getMessagesForConversation` returning `200 []` instead of `404` for unowned/missing conversations (`D9`), timestamp-only cursor without tie-breaker (`D10`), unused `ChatMessageRepository#findMessages(LocalDateTime)` (`D11`), unused `idsToDelete` & `System.out.println` catch in `ConversationService#deleteMessage` (`D12`), `MethodArgumentTypeMismatchException` mapped to `404` instead of `400` (`D13`), and duplicate `springdoc-openapi-starter-webmvc-ui` dependency in `build.gradle:31,45`.
 - **Test Suite Review Findings:**
   - *Resolved:* Tagged `ConversationServiceTest` (`unit`), added `repository`/`webmvc`/`integration` tags and Gradle tasks, fixed JaCoCo to aggregate all `*.exec` files, and cleaned merge residue/duplicates in `JwtAuthenticationFilterTest`.
-  - *Open:* `AuthControllerTest`, `UserControllerTest`, and `DocumentControllerTest` are plain Mockito unit tests rather than `@WebMvcTest` slice tests; `GlobalExceptionHandler` assertions are currently scattered in `JwtAuthenticationFilterTest` and `DocumentServiceTest`; Modules 5–6 (`ChatService`, `TokenUsageLimitQuota`, `SaveToCacheUtil`, `IpRateLimitingFilter`, `RateLimitHandler`, `EmailService`) still lack dedicated suites.
+  - *Open:* `AuthControllerTest`, `UserControllerTest`, and `DocumentControllerTest` are plain Mockito unit tests rather than `@WebMvcTest` slice tests; `EmailService` still lacks a dedicated unit test.
 
 ---
 
