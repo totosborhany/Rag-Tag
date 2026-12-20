@@ -3,7 +3,7 @@
 **Supporting Raw Logs:**
 - Pre-fix failing reproduction: [evidence/defect-reproduction-initial.txt](evidence/defect-reproduction-initial.txt)
 - Post-fix confirmation (10/10 passed): [evidence/defect-fix-confirmation.txt](evidence/defect-fix-confirmation.txt)
-- Full regression suite (408/408 passed): [evidence/regression-test-run.log](evidence/regression-test-run.log)
+- Full regression suite (archived pre-PR #5 run: 408/408 passed; current repo has 420 tests across 30 classes after PR #5): [evidence/regression-test-run.log](evidence/regression-test-run.log)
 
 ---
 
@@ -80,9 +80,10 @@
 
 ## 3. Regression Suite Summary
 
-After promoting D1–D6 out of `@Tag("known-defect")` and completing Modules 5–6, the complete verification suite passed with zero failures:
+After promoting D1–D6 out of `@Tag("known-defect")` and completing Modules 5–6, the archived pre-PR #5 verification suite passed with zero failures:
 - `./gradlew clean test jacocoTestReport --no-daemon` → **408 passed, 0 failed, 0 skipped** ([evidence/regression-test-run.log](evidence/regression-test-run.log))
-- Breakdown by tag: `unit` (`362/362`), `repository` (`15/15`), `webmvc` (`19/19`), `integration` (`12/12`), `known-defect` (`0/0` open).
+- Breakdown by tag (pre-PR #5 log): `unit` (`362/362`), `repository` (`15/15`), `webmvc` (`19/19`), `integration` (`12/12`), `known-defect` (`0/0` open).
+- Post-PR #5 (`cd613ad`) added 4 integration test classes (12 tests, `integration` tag total now `24`, grand total `420` tests across `30` concrete classes); see [../INTEGRATION_TEST_SPECIFICATION.md](../INTEGRATION_TEST_SPECIFICATION.md). Re-run `./gradlew clean test jacocoTestReport` with Docker to refresh the archived log.
 
 ## 4. Black-Box (System-Level) Findings
 

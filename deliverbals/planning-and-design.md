@@ -37,7 +37,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **2** | Auth | Login returns `HttpOnly`, `Secure`, `SameSite=Strict` access/refresh JWT cookies; refresh stored in Redis | Unit covered |
 | **3** | Auth | Refresh rotates token pair and replaces stored refresh token in Redis | Unit covered (D2 fixed) |
 | **4** | Auth | Logout revokes Redis refresh token and clears authentication cookies | Unit covered (D1 fixed) |
-| **5** | Auth | Forgot/reset password via 15-min Redis token invalidates reset & active refresh tokens | Unit covered (`EmailService` pending) |
+| **5** | Auth | Forgot/reset password via 15-min Redis token invalidates reset & active refresh tokens | Unit + Integration (mocked SMTP) covered |
 | **6** | User | View own profile (ID, username, email, createdAt) | Unit covered |
 | **7** | User | Update email/username; reject duplicates (`409`) or blanks (`400`) | Unit & Validation covered |
 | **8** | User | Change password with current + matching new password; invalidates refresh token | Unit & Validation covered |
@@ -72,7 +72,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 | **R-05** | Reliability | Timestamp-only cursor pagination dropping co-timestamped boundary rows (D10) | Medium | Medium | Deterministic test timestamps; logged D10 for `(createdAt DESC, id DESC)` tie-breaker | **Open** |
 | **R-06** | Portability | Host Tesseract without `eng` tessdata breaking Tika blank-PDF tests (ENV-1) | Medium | Medium | Test-only `tika-config.xml` excluding `TesseractOCRParser` | **Mitigated** |
 | **R-07** | Infrastructure | Docker Engine 29+ rejecting Testcontainers 1.19.x API v1.32 | High | Medium | Pinned `testcontainers.version = "1.21.4"` in `build.gradle` | **Closed** |
-| **R-08** | Scope / Schedule | Teammate reflections (challenges & lessons sections) remain incomplete. Performance evidence, static analysis and remote CI evidence are completed | Medium | Medium | Tracked explicitly as `PENDING` in the reflection files | **Open** |
+| **R-08** | Scope / Schedule | Teammate reflections, performance evidence, static analysis, and remote CI evidence | Medium | Medium | All 3 individual reflections, performance evidence, and static analysis are completed; refresh archived regression log/JaCoCo CSV & CI link for post-PR #5/#6 `main` | **Mitigated** |
 
 ---
 
@@ -82,7 +82,7 @@ RAG Hub follows a four-tier layered Spring Boot architecture (see [architecture-
 - **Open Production Findings (D7–D17):** `Conversation.getUserId()` infinite recursion (`D7`), wrong Lettuce `@Param` import in repositories (`D8`), `getMessagesForConversation` returning `200 []` instead of `404` for unowned/missing conversations (`D9`), timestamp-only cursor without tie-breaker (`D10`), unused `ChatMessageRepository#findMessages(LocalDateTime)` (`D11`), unused `idsToDelete` & `System.out.println` catch in `ConversationService#deleteMessage` (`D12`), `MethodArgumentTypeMismatchException` mapped to `404` instead of `400` (`D13`), and duplicate `springdoc-openapi-starter-webmvc-ui` dependency in `build.gradle:31,45`. Static analysis (§6) independently **confirmed D7 and D12** and added two new low-severity findings (**D14**, **D15**).
 - **Test Suite Review Findings:**
   - *Resolved:* Tagged `ConversationServiceTest` (`unit`), added `repository`/`webmvc`/`integration` tags and Gradle tasks, fixed JaCoCo to aggregate all `*.exec` files, and cleaned merge residue/duplicates in `JwtAuthenticationFilterTest`.
-  - *Open:* `AuthControllerTest`, `UserControllerTest`, and `DocumentControllerTest` are plain Mockito unit tests rather than `@WebMvcTest` slice tests; `EmailService` still lacks a dedicated unit test.
+  - *Open:* `AuthControllerTest`, `UserControllerTest`, and `DocumentControllerTest` are plain Mockito unit tests rather than `@WebMvcTest` slice tests; `EmailService` still lacks a dedicated unit test (though it is exercised via mocked `JavaMailSender` in `RagPgVectorAndMockedApisIntegrationTest`).
 
 ---
 

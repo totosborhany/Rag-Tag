@@ -17,7 +17,7 @@
 | [`50605135620`](https://github.com/totosborhany/Rag-Tag/actions/runs/50605135620) | push → `main` | `7d64984` | ✅ success | Fix: self-contained `application-test.properties` |
 | [`50606340868`](https://github.com/totosborhany/Rag-Tag/actions/runs/50606340868) | pull_request (PR #3) | `e72e03d` | ✅ success (2m 37s) | All 5 steps green: unit, WebMvc, repository, integration, full suite + JaCoCo |
 | [`50606672084`](https://github.com/totosborhany/Rag-Tag/actions/runs/50606672084) | push → `main` (merge of PR #3) | `badbf09` | ✅ success | 408 / 408 JUnit tests passing |
-| [`50609462877`](https://github.com/totosborhany/Rag-Tag/actions/runs/50609462877) | push → `main` | `2f86125` | ✅ both jobs | `verify`: 408 / 408 · `blackbox`: **78 passed, 4 failed** (masked by `continue-on-error`), 16 `rag` deselected. The same result was reproduced locally ([log](evidence/blackbox/pytest-run.log)) |
+| [`50609462877`](https://github.com/totosborhany/Rag-Tag/actions/runs/50609462877) | push → `main` | `2f86125` | ✅ both jobs | `verify`: 408 / 408 · `blackbox`: **78 passed, 4 failed** (masked by `continue-on-error`), 16 `rag` deselected. The same result was reproduced locally ([log](evidence/blackbox/pytest-run.log)). **Note:** PR #5 (`cd613ad`) and PR #6 (`913e153`) merged after this run; record a fresh Actions run URL for `HEAD` (`913e153`+). |
 
   The first failure is kept as evidence: CI caught a configuration dependency that only showed up on a clean machine.
 
@@ -26,7 +26,7 @@
 ## 2. Completion Report
 
 ### Completed & Verified
-- **All 6 SUT Modules Covered — 408 / 408 automated tests passing** (`362` unit, `15` repository, `19` WebMvc slice, `12` integration across 26 test classes; `0` failed, `0` skipped).
+- **All 6 SUT Modules Covered:** **420** JUnit tests across **30** concrete classes in current `main` after PR #5 (`362` unit, `15` repository, `19` WebMvc slice, `24` integration). Archived pre-PR #5 log: **408 / 408 passing** (`0` failed, `0` skipped).
 - **Full Defect Lifecycle (D1–D6):** All 6 validated `@Tag("known-defect")` issues reproduced pre-fix, root-caused, minimally fixed, confirmed 10/10 passing, promoted to regression, and verified with zero side effects.
 - **Coverage Verified:** JaCoCo overall coverage increased from `72.96%` to **`94.43%` lines** (`95.34%` instructions, `94.33%` branches, `92.88%` methods), with **100% line coverage** on every key class of all 6 in-scope SUT modules (Table 2).
 - **System-Level Black-Box Suite:** 98 `pytest` tests (EP/BVA + state transitions) over HTTP/SSE, run in CI and locally. They found D16 and D17 and independently reproduced D9.
@@ -36,9 +36,9 @@
 
 ### Remaining Pending Items
 1. **Open Defects (D7–D17):** logged in [defects-and-regression.md](defects-and-regression.md). The most important are D7 (high: `Conversation#getUserId` infinite recursion) and D16/D17 (missing request input returns `500`).
-2. **Modules 1–3 `@WebMvcTest` / Spring integration tests & `EmailService` unit test:** Modules 1–3 are covered by unit tests (real Tika) and the system-level black-box suite. A Spring integration suite is in progress in [PR #5](https://github.com/totosborhany/Rag-Tag/pull/5).
+2. **Modules 1–3 `@WebMvcTest` slice tests & `EmailService` unit test:** Modules 1–3 are covered by unit tests (real Tika), the system-level black-box suite, and the **merged Spring Boot integration suite** ([PR #5](https://github.com/totosborhany/Rag-Tag/pull/5), `cd613ad`, [INTEGRATION_TEST_SPECIFICATION.md](../INTEGRATION_TEST_SPECIFICATION.md), incl. mocked SMTP for `EmailService`).
 3. **Black-box CI gating:** correct the forgot-password test oracle (expect `200`) and remove `continue-on-error` from the `blackbox` job.
-4. **Individual Reflections:** the *Challenges* and *Lessons* sections still have to be written by Amr Mahmoud and Mazen Hatem (contributions and links are filled in from Git).
+4. **Evidence refresh for `HEAD` (`913e153`):** re-run `./gradlew clean test jacocoTestReport` with Docker to refresh `regression-test-run.log` and `jacoco-final.csv` (from 408 to 420 tests), and record the post-merge GitHub Actions run URL. *(All 3 individual reflections are now completed.)*
 
 ---
 
@@ -46,7 +46,7 @@
 
 ### Verdict: **CONDITIONAL NO-GO (Near-Ready — Fix the Open Correctness Defects Before Production)**
 
-- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **408/408 passing JUnit tests** at **`94.43%` line coverage** (`94.33%` branch), plus 78 passing system-level black-box tests. All 6 `known-defect` bugs (D1–D6) are fixed, confirmed and regression-locked. PostgreSQL, PgVector, Redis, Bucket4j (`10/min`) and Resilience4j (`5/60s`) are verified end-to-end against real containers, and CI is green on `main`. **Performance shows no blocker:** 0 % errors in all workloads, p95 ≤ 35 ms for the CRUD API at 50 concurrent users, index-backed pagination flat at ≈1 ms up to 100k messages, and exact rate-limit enforcement under burst.
+- **Ready Aspects:** All 6 SUT modules (Req 1–25) are covered by **420 JUnit tests** in current `main` (archived pre-PR #5 run: **408/408 passing** at **`94.43%` line coverage**, `94.33%` branch), plus 78 passing system-level black-box tests. All 6 `known-defect` bugs (D1–D6) are fixed, confirmed and regression-locked. PostgreSQL, PgVector, Redis, Bucket4j (`10/min`) and Resilience4j (`5/60s`) are verified end-to-end against real containers, and CI is green on `main`. **Performance shows no blocker:** 0 % errors in all workloads, p95 ≤ 35 ms for the CRUD API at 50 concurrent users, index-backed pagination flat at ≈1 ms up to 100k messages, and exact rate-limit enforcement under burst.
 - **Remaining Blockers:**
   1. **D7** (high): `Conversation#getUserId` infinite recursion (also flagged by SpotBugs).
   2. **D16 / D17** (medium): missing request parameter or multipart part returns `500` instead of `400`. This violates the structured-error contract of Req 25.
